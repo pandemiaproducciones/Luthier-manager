@@ -1,437 +1,1063 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luthier Manager v2.15</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3A2C24">
+<title>Luthier Manager</title>
 
-    <style>
-        body { font-family: 'Montserrat', sans-serif; background-color: #f3f4f6; color: #1f2937; }
-        .uppercase-headers h1, .uppercase-headers h2, .uppercase-headers h3, .uppercase-headers th, .uppercase-input { text-transform: uppercase; letter-spacing: 0.05em; }
-        .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.95); z-index: 100; display: flex; justify-content: center; align-items: center; flex-direction: column; }
-        .spinner { border: 6px solid #f3f3f3; border-top: 6px solid #1f2937; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .slot-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 0.5rem; border-radius: 0.5rem; border: 1px solid; transition: all 0.2s ease-in-out; text-align: center; cursor: pointer; }
-        .slot-available { background-color: #ffffff; border-color: #22c55e; color: #166534; }
-        .slot-selected { background-color: #1f2937 !important; color: white !important; border-color: #1f2937 !important; }
-        .btn-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; border-radius: 0.75rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); transition: transform 0.2s; cursor: pointer; }
-        .btn-tile:hover { transform: scale(1.02); }
-    </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+  :root {
+    --bg: #F4EFE7;
+    --surface: #FFFCF7;
+    --surface-2: #F8F2E9;
+    --ink: #2B2420;
+    --ink-2: #4A3F38;
+    --muted: #867769;
+    --line: #E6DBCC;
+    --wood: #3A2C24;
+    --wood-2: #4B3A2F;
+    --accent: #A4532C;
+    --accent-hover: #8E4524;
+    --accent-soft: #F4E3D5;
+    --brass: #A87A2E;
+    --brass-soft: #F6EBD4;
+    --moss: #4C7655;
+    --moss-soft: #E2EDE2;
+    --blue: #4E6782;
+    --blue-soft: #E3EAF1;
+    --red: #B0463A;
+    --red-soft: #F7E1DC;
+    --gray-soft: #ECE6DD;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(58,44,36,.06), 0 6px 20px rgba(58,44,36,.07);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .serif { font-family: 'Fraunces', Georgia, serif; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+  .container { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .875rem; }
+  .tiny { font-size: .78rem; }
+  .stack > * + * { margin-top: 14px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+
+  /* ---------- Marca ---------- */
+  .mark { width: 40px; height: 40px; flex: none; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.15rem; }
+
+  /* ---------- Botones ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid transparent; border-radius: 10px; padding: 11px 16px;
+    font-weight: 600; font-size: .95rem; cursor: pointer; text-decoration: none;
+    transition: background .15s, border-color .15s, transform .1s;
+    background: var(--surface); color: var(--ink); border-color: var(--line);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-soft { background: var(--accent-soft); color: var(--accent-hover); border-color: transparent; }
+  .btn-wa { background: var(--moss); color: #fff; border-color: var(--moss); }
+  .btn-danger { background: var(--surface); color: var(--red); border-color: #E9C4BD; }
+  .btn-dark { background: var(--wood); color: #fff; border-color: var(--wood); }
+  .btn-sm { padding: 7px 11px; font-size: .82rem; border-radius: 8px; }
+  .btn-block { width: 100%; }
+  .icon-btn { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 8px; border-radius: 8px; font-size: 1.05rem; }
+  .icon-btn:hover { background: rgba(255,255,255,.08); }
+
+  /* ---------- Tarjetas ---------- */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+  .card-title { font-size: 1.15rem; margin-bottom: 4px; }
+  .step { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-hover); font-weight: 700; font-size: .85rem; align-items: center; justify-content: center; margin-right: 8px; }
+
+  /* ---------- Formularios ---------- */
+  .field { display: block; }
+  .field > span { display: block; font-size: .82rem; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+  .field > span em { font-style: normal; font-weight: 400; color: var(--muted); }
+  .input, textarea.input {
+    width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  textarea.input { resize: vertical; min-height: 78px; }
+  .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  /* ---------- Estados (badges) ---------- */
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .b-recibido, .b-libre { background: var(--blue-soft); color: var(--blue); }
+  .b-proceso, .b-pendiente { background: var(--brass-soft); color: var(--brass); }
+  .b-terminado, .b-confirmada { background: var(--moss-soft); color: var(--moss); }
+  .b-entregado, .b-bloqueado { background: var(--gray-soft); color: var(--muted); }
+  .b-cancelada { background: var(--red-soft); color: var(--red); }
+
+  /* ---------- Pantalla de acceso ---------- */
+  .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background:
+      radial-gradient(1200px 600px at 10% -10%, #4E3B30 0%, transparent 60%),
+      linear-gradient(160deg, var(--wood) 0%, #2A1F19 100%); }
+  .login-card { width: 100%; max-width: 380px; }
+  .login-card h1 { font-size: 1.6rem; }
+
+  /* ---------- Portal de clientes ---------- */
+  .hero {
+    background: linear-gradient(160deg, var(--wood) 0%, #2A1F19 100%);
+    color: #F6EEE4; padding: 28px 16px 64px; position: relative; overflow: hidden;
+  }
+  .hero::after { content: ""; position: absolute; right: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%;
+    border: 18px solid rgba(255,255,255,.04); box-shadow: 0 0 0 30px rgba(255,255,255,.025), 0 0 0 64px rgba(255,255,255,.02); }
+  .hero-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .74rem; color: #D7B98A; font-weight: 700; margin-top: 22px; }
+  .hero h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin-top: 4px; color: #fff; }
+  .hero p { color: #D9CBBB; margin: 8px 0 0; max-width: 520px; }
+  .portal-main { margin-top: -44px; position: relative; z-index: 2; }
+
+  /* ---------- Calendario ---------- */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-head h3 { font-size: 1.1rem; text-transform: capitalize; }
+  .cal-nav { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+  .cal-nav:disabled { opacity: .35; cursor: default; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .cal .dow { text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); padding: 4px 0; text-transform: uppercase; letter-spacing: .05em; }
+  .day {
+    aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 600; font-size: .95rem;
+    cursor: pointer; position: relative; transition: background .12s, border-color .12s;
+  }
+  .day:hover { border-color: var(--moss); background: var(--moss-soft); }
+  .day.off { background: transparent; border-color: transparent; color: #C7BBAE; cursor: default; font-weight: 500; }
+  .day.full { background: var(--red-soft); border-color: transparent; color: var(--red); }
+  .day.full.locked { cursor: default; }
+  .day.partial::after { content: ""; position: absolute; bottom: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--brass); }
+  .day.today { box-shadow: inset 0 0 0 2px var(--accent-soft); }
+  .day.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .day.empty { visibility: hidden; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: .78rem; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* ---------- Horas ---------- */
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .slot { padding: 12px 6px; border-radius: 10px; border: 1px solid #BFD4C2; background: #fff; color: var(--moss); font-weight: 700; text-align: center; cursor: pointer; }
+  .slot:hover { background: var(--moss-soft); }
+  .slot.sel { background: var(--moss); border-color: var(--moss); color: #fff; }
+  .slot.no { border-color: transparent; background: var(--gray-soft); color: #B3A698; cursor: default; text-decoration: line-through; font-weight: 500; }
+
+  /* ---------- Panel del luthier ---------- */
+  .topbar { background: var(--wood); color: #F6EEE4; position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .topbar-inner { max-width: 960px; margin: 0 auto; padding: 10px 12px; display: flex; align-items: center; gap: 8px; min-height: 58px; }
+  .topbar .title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.1rem; }
+  .greeting h2 { font-size: 1.6rem; }
+  .tiles { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+  .tile {
+    text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius);
+    padding: 18px; cursor: pointer; box-shadow: var(--shadow); display: flex; align-items: center; gap: 14px;
+    transition: transform .12s, border-color .12s;
+  }
+  .tile:hover { transform: translateY(-2px); border-color: #D8C6B0; }
+  .tile .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; flex: none; }
+  .tile h3 { font-size: 1.1rem; }
+  .tile .count { margin-left: auto; font-weight: 700; font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: var(--brass-soft); color: var(--brass); }
+  .share-card { background: linear-gradient(135deg, #FBF3E7, #F4E3D5); border-color: #EAD3BE; }
+  .share-url { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; background: rgba(255,255,255,.7); border: 1px dashed #D9B99B; padding: 9px 11px; border-radius: 8px; word-break: break-all; color: var(--ink-2); }
+
+  .list > * + * { margin-top: 10px; }
+  .item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .item-click { cursor: pointer; transition: border-color .12s; }
+  .item-click:hover { border-color: #D8C6B0; }
+  .item h4 { margin: 0; font-size: 1rem; font-weight: 700; }
+  .meta { color: var(--muted); font-size: .84rem; margin-top: 2px; }
+  .section-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: var(--muted); margin: 22px 0 10px; }
+
+  .agenda-row { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); align-items: center; }
+  .agenda-row:first-child { border-top: 0; }
+  .agenda-row .hour { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .agenda-row .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .agenda-row.is-pending { background: linear-gradient(90deg, var(--brass-soft), transparent 70%); margin: 0 -18px; padding-left: 18px; padding-right: 18px; }
+
+  .seg { display: inline-flex; background: var(--gray-soft); border-radius: 10px; padding: 4px; gap: 4px; width: 100%; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 9px 10px; border-radius: 7px; font-weight: 600; cursor: pointer; color: var(--ink-2); font-size: .9rem; }
+  .seg button.on { background: var(--surface); color: var(--accent-hover); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .estado-seg button.on[data-v="RECIBIDO"] { color: var(--blue); }
+  .estado-seg button.on[data-v="EN PROCESO"] { color: var(--brass); }
+  .estado-seg button.on[data-v="TERMINADO"] { color: var(--moss); }
+  .estado-seg button.on[data-v="ENTREGADO"] { color: var(--ink-2); }
+  @media (max-width: 420px) { .estado-seg button { font-size: .78rem; padding: 8px 4px; } }
+
+  .search { position: relative; }
+  .search i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search .input { padding-left: 38px; }
+
+  details.hv { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  details.hv + details.hv { margin-top: 10px; }
+  details.hv > summary { list-style: none; cursor: pointer; padding: 14px; display: flex; gap: 12px; align-items: center; }
+  details.hv > summary::-webkit-details-marker { display: none; }
+  details.hv > summary .chev { margin-left: auto; color: var(--muted); transition: transform .15s; }
+  details.hv[open] > summary .chev { transform: rotate(90deg); }
+  .hv-body { padding: 4px 14px 16px; border-top: 1px solid var(--line); background: var(--surface-2); }
+  .hv-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-hover); display: grid; place-items: center; flex: none; }
+  .inst-block { margin-top: 14px; }
+  .inst-block > .inst-name { font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+
+  .timeline { position: relative; padding-left: 20px; margin-top: 10px; }
+  .timeline::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: #E2D3C1; }
+  .tl-item { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; }
+  .tl-item + .tl-item { margin-top: 10px; }
+  .tl-item::before { content: ""; position: absolute; left: -19px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface-2); }
+  .tl-grid { display: grid; grid-template-columns: 110px 1fr; gap: 3px 10px; font-size: .86rem; margin-top: 8px; }
+  .tl-grid dt { color: var(--muted); }
+  .tl-grid dd { margin: 0; white-space: pre-wrap; }
+
+  .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); }
+  .empty-state i { font-size: 2rem; color: #CDBBA6; margin-bottom: 10px; display: block; }
+
+  /* ---------- Modales ---------- */
+  .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(43,36,32,.5); }
+  .modal-box { background: var(--surface); width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 20px 18px 24px; box-shadow: 0 -10px 40px rgba(0,0,0,.2); }
+  @media (min-width: 640px) { .modal { align-items: center; } .modal-box { border-radius: 18px; } }
+  .modal-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+  .modal-head h3 { font-size: 1.3rem; }
+  .modal-head .icon-btn { margin-left: auto; color: var(--muted); }
+  .modal-head .icon-btn:hover { background: var(--gray-soft); }
+
+  /* ---------- Cargando ---------- */
+  .loader { position: fixed; inset: 0; z-index: 100; background: rgba(244,239,231,.75); backdrop-filter: blur(2px); display: grid; place-items: center; }
+  .spinner { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .footer-link { text-align: center; margin-top: 28px; font-size: .86rem; }
+  .footer-link a { color: var(--muted); }
+
+  /* SweetAlert con el estilo de la app */
+  .swal2-popup { font-family: 'DM Sans', sans-serif !important; border-radius: 16px !important; background: var(--surface) !important; }
+  .swal2-title { font-family: 'Fraunces', serif !important; font-weight: 600 !important; color: var(--ink) !important; }
+  .swal2-html-container { color: var(--ink-2) !important; }
+</style>
 </head>
-<body class="uppercase-headers">
+<body>
 
-    <div id="loader" class="loader-overlay hidden">
-        <div class="spinner mb-4"></div>
-        <p class="text-lg font-semibold tracking-wider animate-pulse">PROCESANDO...</p>
+<!-- Logo reutilizable -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 40 40">
+    <rect width="40" height="40" rx="11" fill="#A4532C"/>
+    <circle cx="20" cy="20" r="11.5" fill="none" stroke="#F4E3D5" stroke-width="1.4" opacity=".55"/>
+    <circle cx="20" cy="20" r="9" fill="none" stroke="#F4E3D5" stroke-width="1.6" stroke-dasharray="2 2.2"/>
+    <circle cx="20" cy="20" r="6.2" fill="#2B2420"/>
+    <path d="M14 30 L26 10" stroke="#F4E3D5" stroke-width="1.2" opacity=".7"/>
+  </symbol>
+</svg>
+
+<div id="loader" class="loader hidden"><div class="spinner"></div></div>
+
+<!-- ======================= PORTAL DE CLIENTES ======================= -->
+<section id="view-portal" class="hidden">
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand"><svg class="mark"><use href="#logo"/></svg><span class="brand-name" style="color:#F6EEE4">Luthier Manager</span></div>
+      <div class="eyebrow">Agenda de citas con</div>
+      <h1 id="portalName">…</h1>
+      <p id="portalIntro">Elige un día y una hora disponibles. Te confirmaremos la cita por WhatsApp.</p>
+    </div>
+  </header>
+
+  <main class="container portal-main">
+    <div id="portalError" class="card hidden">
+      <div class="empty-state"><i class="fa-solid fa-link-slash"></i>
+        <h3 class="serif" style="color:var(--ink)">Enlace no válido</h3>
+        <p>No encontramos a este luthier. Pídele que te comparta su enlace de nuevo.</p>
+      </div>
     </div>
 
-    <section id="view-selection" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-100">
-        <div class="text-center mb-10">
-            <h1 class="text-4xl md:text-5xl font-bold tracking-wider mb-2 text-gray-900">LUTHIER MANAGER</h1>
-            <span class="bg-gray-900 text-white px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider shadow-sm">v2.15</span>
+    <div id="portalFlow" class="stack">
+      <div class="card">
+        <div class="row" style="margin-bottom:12px"><span class="step">1</span><h2 class="card-title" style="margin:0">Elige el día</h2></div>
+        <div class="cal-head">
+          <button class="cal-nav" id="pPrev" onclick="portalMonth(-1)" aria-label="Mes anterior"><i class="fa-solid fa-chevron-left"></i></button>
+          <h3 id="pMonth">—</h3>
+          <button class="cal-nav" id="pNext" onclick="portalMonth(1)" aria-label="Mes siguiente"><i class="fa-solid fa-chevron-right"></i></button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
-            <div onclick="goToClientView()" class="btn-tile bg-white border-b-4 border-gray-900 text-gray-900">
-                <span class="fa-solid fa-user text-5xl mb-4 text-gray-700"></span>
-                <h2 class="text-2xl font-bold">SOY CLIENTE</h2>
-            </div>
-            <div onclick="goToLogin()" class="btn-tile bg-gray-900 text-white border-b-4 border-gray-700">
-                <span class="fa-solid fa-screwdriver-wrench text-5xl mb-4 text-gray-300"></span>
-                <h2 class="text-2xl font-bold">SOY LUTHIER</h2>
-            </div>
+        <div id="pCal" class="cal"></div>
+        <div class="legend"><span><i style="background:#fff;border:1px solid var(--line)"></i>Disponible</span><span><i style="background:var(--red-soft)"></i>Sin cupos</span></div>
+      </div>
+
+      <div id="pSlotsCard" class="card hidden">
+        <div class="row" style="margin-bottom:4px"><span class="step">2</span><h2 class="card-title" style="margin:0">Elige la hora</h2></div>
+        <p class="muted small" id="pDateLabel" style="margin:0 0 14px 34px"></p>
+        <div id="pSlots" class="slots"></div>
+      </div>
+
+      <div id="pFormCard" class="card hidden">
+        <div class="row" style="margin-bottom:4px"><span class="step">3</span><h2 class="card-title" style="margin:0">Tus datos</h2></div>
+        <p class="muted small" id="pSummary" style="margin:0 0 14px 34px"></p>
+        <div class="stack">
+          <label class="field"><span>Nombre completo</span><input id="pName" class="input" autocomplete="name" placeholder="Ej: Laura Gómez"></label>
+          <label class="field"><span>WhatsApp</span><input id="pPhone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej: 300 123 4567"></label>
+          <button class="btn btn-primary btn-block" onclick="submitBooking()"><i class="fa-regular fa-calendar-check"></i> Solicitar cita</button>
         </div>
-    </section>
+      </div>
+    </div>
 
-    <section id="view-client" class="min-h-screen hidden bg-gray-50">
-        <header class="bg-gray-900 text-white p-4 flex justify-between items-center sticky top-0 z-30 shadow-md">
-            <button onclick="goHome()" class="text-white font-semibold flex items-center gap-2"><span class="fa-solid fa-arrow-left"></span> ATRÁS</button>
-            <h1 class="font-bold tracking-wider text-lg">RESERVAR CITA</h1>
-            <div class="w-16"></div>
-        </header>
-        <div class="container mx-auto p-4 md:p-6 max-w-3xl">
-            <div class="bg-white rounded-lg border border-gray-200 p-5 mb-8 shadow-sm">
-                <div class="flex justify-between items-center mb-5 pb-3 border-b border-gray-100">
-                    <button onclick="changeMonth(-1)" class="p-2.5 rounded-full bg-gray-50"><span class="fa-solid fa-chevron-left"></span></button>
-                    <h2 id="monthDisplay" class="text-xl font-bold tracking-wider text-gray-900">MES</h2>
-                    <button onclick="changeMonth(1)" class="p-2.5 rounded-full bg-gray-50"><span class="fa-solid fa-chevron-right"></span></button>
-                </div>
-                <div class="grid grid-cols-7 gap-1 text-center font-semibold text-xs text-gray-400 mb-2">
-                    <div>DOM</div><div>LUN</div><div>MAR</div><div>MIÉ</div><div>JUE</div><div>VIE</div><div>SÁB</div>
-                </div>
-                <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
-            </div>
+    <div id="portalDone" class="card hidden">
+      <div class="empty-state" style="color:var(--ink-2)">
+        <i class="fa-solid fa-circle-check" style="color:var(--moss)"></i>
+        <h2 class="serif" style="color:var(--ink)">¡Solicitud enviada!</h2>
+        <p id="doneText" style="max-width:420px;margin:10px auto 18px"></p>
+        <button class="btn" onclick="resetPortal()">Reservar otra cita</button>
+      </div>
+    </div>
 
-            <div id="slotsContainer" class="hidden">
-                <h3 class="text-xl font-bold mb-4 text-gray-800 border-b-2 border-gray-900 inline-block pb-1 uppercase">HORARIOS DISPONIBLES</h3>
-                <div id="slotsGrid" class="grid grid-cols-3 md:grid-cols-4 gap-3 mb-8"></div>
-            </div>
+    <div class="footer-link"><a href="#" onclick="goLuthierSide(event)">¿Eres el luthier? Ingresa a tu panel</a></div>
+  </main>
+</section>
 
-            <div id="clientForm" class="hidden bg-white p-6 rounded-lg border border-gray-200 shadow-xl mb-10">
-                <h3 class="font-bold mb-5 text-xl uppercase">CONFIRMAR PARA LAS <span id="displayTime" class="text-blue-600">--:--</span></h3>
-                <div class="space-y-4">
-                    <input type="text" id="clientName" placeholder="TU NOMBRE COMPLETO" class="w-full p-4 border rounded uppercase-input font-medium focus:ring-2 focus:ring-gray-900 outline-none" required>
-                    <input type="tel" id="clientPhone" placeholder="WHATSAPP (EJ: 573001234567)" class="w-full p-4 border rounded font-medium focus:ring-2 focus:ring-gray-900 outline-none" required>
-                    <input type="hidden" id="selectedTime">
-                    <button onclick="submitBooking()" class="w-full bg-gray-900 text-white font-bold py-4 rounded shadow-lg hover:bg-gray-800 transition">ENVIAR SOLICITUD DE RESERVA</button>
-                </div>
-            </div>
+<!-- ======================= ACCESO LUTHIER ======================= -->
+<section id="view-login" class="login-wrap hidden">
+  <div class="card login-card">
+    <div class="brand" style="margin-bottom:18px"><svg class="mark"><use href="#logo"/></svg><span class="brand-name">Luthier Manager</span></div>
+    <h1>Panel del luthier</h1>
+    <p class="muted small" style="margin:6px 0 18px">Ingresa con tu usuario para ver tu agenda y tus trabajos.</p>
+    <form id="loginForm" class="stack">
+      <label class="field"><span>Usuario</span><input id="user" class="input" autocomplete="username" autocapitalize="none" required></label>
+      <label class="field"><span>Contraseña</span><input id="pass" type="password" class="input" autocomplete="current-password" required></label>
+      <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+    </form>
+    <p class="muted tiny" style="margin:18px 0 0;text-align:center">¿Quieres reservar una cita? Pídele a tu luthier su enlace.</p>
+  </div>
+</section>
+
+<!-- ======================= PANEL DEL LUTHIER ======================= -->
+<section id="view-app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="btnBack" class="icon-btn hidden" onclick="goPanel('home')" aria-label="Volver"><i class="fa-solid fa-arrow-left"></i></button>
+      <svg id="topLogo" class="mark" style="width:32px;height:32px"><use href="#logo"/></svg>
+      <span id="topTitle" class="title">Luthier Manager</span>
+      <span class="spacer"></span>
+      <button class="icon-btn" onclick="logout()" aria-label="Salir" title="Salir"><i class="fa-solid fa-right-from-bracket"></i></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- INICIO -->
+    <div id="panel-home" class="stack">
+      <div class="greeting"><p class="muted small" style="margin:0" id="todayLabel"></p><h2 id="helloName">Hola</h2></div>
+
+      <div class="tiles">
+        <button class="tile" onclick="goPanel('agenda')">
+          <span class="ico" style="background:var(--brass-soft);color:var(--brass)"><i class="fa-regular fa-calendar"></i></span>
+          <span><h3>Agenda</h3><span class="muted small">Citas y disponibilidad</span></span>
+          <span id="cntPending" class="count hidden"></span>
+        </button>
+        <button class="tile" onclick="goPanel('trabajos')">
+          <span class="ico" style="background:var(--accent-soft);color:var(--accent)"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+          <span><h3>Trabajos</h3><span class="muted small">Instrumentos en el taller</span></span>
+          <span id="cntJobs" class="count hidden" style="background:var(--accent-soft);color:var(--accent-hover)"></span>
+        </button>
+        <button class="tile" onclick="goPanel('historia')">
+          <span class="ico" style="background:var(--moss-soft);color:var(--moss)"><i class="fa-solid fa-book-open"></i></span>
+          <span><h3>Hoja de vida</h3><span class="muted small">Historial por instrumento o cliente</span></span>
+        </button>
+      </div>
+
+      <div class="card share-card">
+        <h3 class="card-title">Tu enlace para clientes</h3>
+        <p class="muted small" style="margin:0 0 12px">Compártelo y tus clientes podrán reservar citas contigo.</p>
+        <div id="shareUrl" class="share-url"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn btn-sm" onclick="copyLink()"><i class="fa-regular fa-copy"></i> Copiar</button>
+          <a id="shareWa" class="btn btn-sm btn-wa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Compartir</a>
+          <a id="shareOpen" class="btn btn-sm" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver como cliente</a>
         </div>
-    </section>
+      </div>
+    </div>
 
-    <section id="view-dashboard" class="min-h-screen hidden bg-gray-100">
-        <header class="bg-gray-900 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-40">
-            <button id="btnBackLuthier" onclick="goLuthierHome()" class="text-white font-semibold flex items-center gap-2 hidden"><span class="fa-solid fa-arrow-left"></span> INICIO</button>
-            <span id="headerLuthierTitle" class="font-bold text-lg tracking-wider">PANEL ADMINISTRATIVO</span>
-            <button onclick="logout()" class="text-white hover:text-red-400"><span class="fa-solid fa-right-from-bracket text-lg"></span></button>
-        </header>
+    <!-- AGENDA -->
+    <div id="panel-agenda" class="hidden">
+      <div id="pendingWrap" class="hidden">
+        <div class="section-label" style="margin-top:0">Solicitudes por confirmar</div>
+        <div id="pendingList" class="list"></div>
+      </div>
 
-        <div class="container mx-auto p-4 md:p-6 max-w-5xl">
-            <div id="panel-luthier-home" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
-                <div onclick="showPanel('agenda')" class="btn-tile bg-white border-b-4 border-gray-900">
-                    <span class="fa-solid fa-calendar-days text-5xl mb-3 text-gray-700"></span>
-                    <h2 class="text-2xl font-bold">AGENDA</h2>
-                </div>
-                <div onclick="showPanel('clientes')" class="btn-tile bg-white border-b-4 border-gray-900">
-                    <span class="fa-solid fa-address-book text-5xl mb-3 text-gray-700"></span>
-                    <h2 class="text-2xl font-bold">CLIENTES</h2>
-                </div>
-                <div onclick="showPanel('reparaciones')" class="btn-tile bg-white border-b-4 border-gray-900">
-                    <span class="fa-solid fa-hammer text-5xl mb-3 text-gray-700"></span>
-                    <h2 class="text-2xl font-bold">TRABAJOS</h2>
-                </div>
-            </div>
-
-            <div id="panel-agenda" class="hidden">
-                <div class="bg-white rounded-lg border border-gray-200 p-5 mb-6 max-w-3xl mx-auto shadow-sm">
-                    <div class="flex justify-between items-center mb-4">
-                        <button onclick="changeLuthierMonth(-1)" class="p-2 rounded bg-gray-50"><span class="fa-solid fa-chevron-left"></span></button>
-                        <h2 id="luthierMonthDisplay" class="text-xl font-bold tracking-wider text-gray-900">MES</h2>
-                        <button onclick="changeLuthierMonth(1)" class="p-2 rounded bg-gray-50"><span class="fa-solid fa-chevron-right"></span></button>
-                    </div>
-                    <div id="luthierCalendarGrid" class="grid grid-cols-7 gap-1"></div>
-                </div>
-                
-                <div id="luthierAgendaListContainer" class="hidden max-w-4xl mx-auto">
-                    <div class="flex justify-between items-center mb-4 bg-white p-4 rounded shadow-sm border">
-                        <h3 class="font-bold text-lg uppercase">FECHA: <span id="displayLuthierDate" class="text-gray-600"></span></h3>
-                        <div class="flex gap-2">
-                            <button onclick="toggleFullDay('BLOQUEAR')" class="bg-gray-800 text-white px-3 py-2 rounded text-[10px] font-bold">BLOQUEAR DÍA</button>
-                            <button onclick="toggleFullDay('LIBERAR')" class="bg-white border text-gray-800 px-3 py-2 rounded text-[10px] font-bold">LIBERAR DÍA</button>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
-                        <table class="w-full text-left">
-                            <thead class="bg-gray-900 text-white text-[10px] uppercase tracking-widest">
-                                <tr><th class="p-4">HORA</th><th class="p-4">CLIENTE / ESTADO</th><th class="p-4 text-center">GESTIÓN</th></tr>
-                            </thead>
-                            <tbody id="agendaTableBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div id="panel-clientes" class="hidden"><div id="clientesContainer" class="space-y-4"></div></div>
-            <div id="panel-reparaciones" class="hidden">
-                <button onclick="openNewTicketModal()" class="bg-gray-900 text-white w-full py-4 rounded font-bold mb-6 shadow-md">NUEVO TICKET DE TRABAJO</button>
-                <div id="activeJobsContainer" class="space-y-4"></div>
-            </div>
+      <div class="section-label" id="calLabel">Calendario</div>
+      <div class="card">
+        <div class="cal-head">
+          <button class="cal-nav" onclick="luthierMonth(-1)" aria-label="Mes anterior"><i class="fa-solid fa-chevron-left"></i></button>
+          <h3 id="lMonth">—</h3>
+          <button class="cal-nav" onclick="luthierMonth(1)" aria-label="Mes siguiente"><i class="fa-solid fa-chevron-right"></i></button>
         </div>
-    </section>
+        <div id="lCal" class="cal"></div>
+        <div class="legend"><span><i style="background:var(--brass)"></i>Con citas</span><span><i style="background:var(--red-soft)"></i>Día lleno</span></div>
+      </div>
 
-    <section id="view-login" class="min-h-screen flex items-center justify-center bg-gray-900 p-4 hidden">
-        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-sm">
-            <h1 class="text-2xl font-bold text-center mb-6 uppercase tracking-widest">ACCESO PANEL</h1>
-            <form id="loginForm" class="space-y-5">
-                <input type="text" id="user" placeholder="USUARIO" class="w-full p-3 border rounded font-medium" required>
-                <input type="password" id="pass" placeholder="CONTRASEÑA" class="w-full p-3 border rounded font-medium" required>
-                <button type="submit" class="w-full bg-gray-900 text-white font-bold py-3.5 rounded shadow">INGRESAR AL SISTEMA</button>
-                <button type="button" onclick="goHome()" class="w-full text-gray-500 font-bold mt-2 text-sm">REGRESAR</button>
-            </form>
+      <div id="dayCard" class="card hidden" style="margin-top:14px">
+        <div class="row" style="margin-bottom:8px">
+          <h3 class="card-title" id="dayTitle" style="margin:0"></h3>
+          <span class="spacer"></span>
+          <button class="btn btn-sm btn-dark" onclick="fullDay('BLOQUEAR')"><i class="fa-solid fa-lock"></i> Bloquear día</button>
+          <button class="btn btn-sm" onclick="fullDay('LIBERAR')"><i class="fa-solid fa-lock-open"></i> Liberar</button>
         </div>
-    </section>
+        <p id="dayNote" class="muted small hidden" style="margin:0 0 6px">Este día no es laborable según tu configuración.</p>
+        <div id="dayRows"></div>
+      </div>
+    </div>
 
-    <script>
-        // --- CONFIGURACIÓN URL ---
-        const API_URL = "https://script.google.com/macros/s/AKfycbwQd_ovJ7i13j2fq-jpvpdwdEXDFmMPQJIpaNxsOmmKBCwpkwtdxL71orTh0zDj-ER4/exec";
-        const PUBLIC_LUTHIER_ID = "1IHJac6AYB1ehc722umxZvOQSQLz4X-zL3bn1JYsvv3k";
+    <!-- TRABAJOS -->
+    <div id="panel-trabajos" class="hidden">
+      <button class="btn btn-primary btn-block" onclick="openNewTicket()"><i class="fa-solid fa-plus"></i> Recibir instrumento</button>
+      <div id="jobsList"></div>
+    </div>
 
-        let currentUser = JSON.parse(localStorage.getItem('luthierUser')) || null;
-        let nav = 0, luthierNav = 0, clickedDate = null, luthierClickedDate = null;
-        let currentMonthAvailability = {}, luthierMonthAvailability = {};
-        const monthNames = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
-        let isProcessing = false;
+    <!-- HOJA DE VIDA -->
+    <div id="panel-historia" class="hidden stack">
+      <div class="seg" id="histSeg">
+        <button data-m="instrumento" class="on" onclick="setHistMode('instrumento')"><i class="fa-solid fa-guitar"></i> Por instrumento</button>
+        <button data-m="cliente" onclick="setHistMode('cliente')"><i class="fa-regular fa-user"></i> Por cliente</button>
+      </div>
+      <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="histQ" class="input" placeholder="Buscar instrumento, marca o serie…" oninput="renderHistory()"></div>
+      <div id="histList"></div>
+    </div>
+  </main>
+</section>
 
-        function showLoader(s) { document.getElementById('loader').classList.toggle('hidden', !s); }
-        async function fetchAPI(d) { const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(d) }); return await r.json(); }
-        function goHome() { location.reload(); }
-        function logout() { localStorage.removeItem('luthierUser'); location.reload(); }
-        function hideAll() { ['view-selection', 'view-client', 'view-login', 'view-dashboard'].forEach(id => document.getElementById(id).classList.add('hidden')); }
-        function toggleElement(id) { document.getElementById(id).classList.toggle('hidden'); }
-        function safeEnc(str) { return encodeURIComponent(String(str || "")); }
+<!-- ======================= MODAL: RECIBIR INSTRUMENTO ======================= -->
+<div id="modal-new" class="modal hidden" onclick="if(event.target===this) closeModal('modal-new')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div><h3>Recibir instrumento</h3><p class="muted small" style="margin:2px 0 0">Se crea un ticket nuevo en la hoja de vida.</p></div>
+      <button class="icon-btn" onclick="closeModal('modal-new')" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="newForm" class="stack">
+      <div class="grid-2">
+        <label class="field"><span>Cliente</span><input name="cliente" id="nCliente" class="input" list="dlClientes" autocomplete="off" required placeholder="Nombre del cliente"></label>
+        <label class="field"><span>WhatsApp</span><input name="telefono" id="nTel" class="input" type="tel" inputmode="tel" placeholder="300 123 4567"></label>
+      </div>
+      <div class="grid-2">
+        <label class="field"><span>Instrumento</span><input name="instrumento" class="input" list="dlInstr" required placeholder="Ej: Clarinete"></label>
+        <label class="field"><span>Marca</span><input name="marca" class="input" placeholder="Ej: Yamaha"></label>
+      </div>
+      <label class="field"><span>Número de serie <em>(opcional)</em></span><input name="serie" class="input" placeholder="Déjalo vacío si no tiene"></label>
+      <label class="field"><span>Motivo de ingreso / diagnóstico</span><textarea name="diagnostico" class="input" placeholder="¿Qué le pasa al instrumento?"></textarea></label>
+      <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-check"></i> Crear ticket</button>
+    </form>
+  </div>
+</div>
 
-        function goToClientView() { hideAll(); document.getElementById('view-client').classList.remove('hidden'); fetchMonthData(0, false); }
-        function goToLogin() { currentUser ? goLuthierHome() : (hideAll(), document.getElementById('view-login').classList.remove('hidden')); }
+<!-- ======================= MODAL: EDITAR TRABAJO ======================= -->
+<div id="modal-edit" class="modal hidden" onclick="if(event.target===this) closeModal('modal-edit')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div><h3 id="eTitle">Trabajo</h3><p class="muted small" id="eSub" style="margin:2px 0 0"></p></div>
+      <button class="icon-btn" onclick="closeModal('modal-edit')" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="editForm" class="stack">
+      <div>
+        <div class="field"><span>Estado</span></div>
+        <div class="seg estado-seg" id="eEstado">
+          <button type="button" data-v="RECIBIDO">Recibido</button>
+          <button type="button" data-v="EN PROCESO">En proceso</button>
+          <button type="button" data-v="TERMINADO">Terminado</button>
+          <button type="button" data-v="ENTREGADO">Entregado</button>
+        </div>
+      </div>
+      <label class="field"><span>Diagnóstico</span><textarea name="diagnostico" class="input"></textarea></label>
+      <label class="field"><span>Trabajo realizado</span><textarea name="trabajo" class="input" placeholder="Qué se le hizo al instrumento"></textarea></label>
+      <label class="field"><span>Repuestos usados</span><textarea name="repuestos" class="input" style="min-height:60px" placeholder="Ej: zapatillas, corcho, resortes"></textarea></label>
+      <label class="field"><span>Costo total</span><input name="costo" class="input" inputmode="numeric" placeholder="Ej: 120000"></label>
+      <div class="row">
+        <a id="eWa" class="btn btn-wa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Escribir</a>
+        <span class="spacer"></span>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-        async function changeMonth(o) { nav += o; fetchMonthData(nav, false); }
-        async function changeLuthierMonth(o) { luthierNav += o; fetchMonthData(luthierNav, true); }
+<datalist id="dlClientes"></datalist>
+<datalist id="dlInstr">
+  <option value="Guitarra"><option value="Guitarra eléctrica"><option value="Bajo eléctrico"><option value="Tiple"><option value="Bandola">
+  <option value="Violín"><option value="Viola"><option value="Violonchelo"><option value="Contrabajo">
+  <option value="Clarinete"><option value="Flauta"><option value="Saxofón alto"><option value="Saxofón tenor"><option value="Oboe"><option value="Fagot">
+  <option value="Trompeta"><option value="Trombón"><option value="Corno francés"><option value="Bombardino"><option value="Tuba">
+</datalist>
 
-        async function fetchMonthData(offset, isL) {
-            const dt = new Date(); dt.setMonth(dt.getMonth() + offset);
-            const m = dt.getMonth() + 1, y = dt.getFullYear();
-            showLoader(true);
-            try {
-                const res = await fetchAPI({ action: 'getMonthAvailability', sheetId: isL ? currentUser.sheetId : PUBLIC_LUTHIER_ID, year: y, month: m });
-                if(isL) { luthierMonthAvailability = res.data; document.getElementById('luthierMonthDisplay').innerText = `${monthNames[m-1]} ${y}`; renderCalendar(y, m, true); }
-                else { currentMonthAvailability = res.data; document.getElementById('monthDisplay').innerText = `${monthNames[m-1]} ${y}`; renderCalendar(y, m, false); }
-            } finally { showLoader(false); }
-        }
+<script>
+/* ============================================================
+   CONFIGURACIÓN
+   Si algún día cambias la URL del script, cámbiala solo aquí.
+   ============================================================ */
+const API_URL = "https://script.google.com/macros/s/AKfycbwQd_ovJ7i13j2fq-jpvpdwdEXDFmMPQJIpaNxsOmmKBCwpkwtdxL71orTh0zDj-ER4/exec";
 
-        function renderCalendar(y, m, isL) {
-            const grid = document.getElementById(isL ? 'luthierCalendarGrid' : 'calendarGrid'); grid.innerHTML = '';
-            const daysInMonth = new Date(y, m, 0).getDate(), firstDay = new Date(y, m-1, 1).getDay();
-            const today = new Date(); today.setHours(0,0,0,0);
-            const avail = isL ? luthierMonthAvailability : currentMonthAvailability;
+const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DOW = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const ESTADO_CLASS = { "RECIBIDO":"b-recibido", "EN PROCESO":"b-proceso", "TERMINADO":"b-terminado", "ENTREGADO":"b-entregado",
+  "PENDIENTE":"b-pendiente", "CONFIRMADA":"b-confirmada", "BLOQUEADO":"b-bloqueado", "LIBRE":"b-libre", "CANCELADA":"b-cancelada", "RECHAZADA":"b-cancelada" };
+const ESTADO_TXT = { "RECIBIDO":"Recibido", "EN PROCESO":"En proceso", "TERMINADO":"Terminado", "ENTREGADO":"Entregado",
+  "PENDIENTE":"Por confirmar", "CONFIRMADA":"Confirmada", "BLOQUEADO":"Bloqueado", "LIBRE":"Libre", "CANCELADA":"Cancelada", "RECHAZADA":"Rechazada" };
 
-            for(let i=0; i < firstDay + daysInMonth; i++) {
-                const square = document.createElement('div'); square.className = 'aspect-square flex flex-col items-center justify-center rounded text-sm font-bold border transition';
-                if(i >= firstDay) {
-                    const day = i - firstDay + 1, dStr = `${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-                    const dObj = new Date(y, m-1, day);
-                    square.innerText = day;
-                    if(dObj < today || dObj.getDay() === 0) { 
-                        square.classList.add('bg-gray-100', 'text-gray-300', 'border-transparent'); 
-                    } else {
-                        const s = avail[dStr];
-                        if(s === 'FULL') { square.classList.add('bg-red-50', 'text-red-400', 'border-red-100'); if(isL) square.onclick = () => selectLuthierDate(dStr); }
-                        else { 
-                            square.classList.add('cursor-pointer', 'border-green-200', 'bg-white', 'hover:bg-green-50');
-                            square.onclick = () => isL ? selectLuthierDate(dStr) : selectCalendarDate(dStr);
-                        }
-                    }
-                } else { square.classList.add('invisible'); }
-                grid.appendChild(square);
-            }
-        }
+const portalUser = (new URLSearchParams(location.search).get("luthier") || "").trim();
+let me = readSession();
 
-        // --- CLIENTE ---
-        async function selectCalendarDate(d) { 
-            clickedDate = d; showLoader(true);
-            const res = await fetchAPI({ action: "getAvailableSlots", sheetId: PUBLIC_LUTHIER_ID, date: d });
-            const grid = document.getElementById('slotsGrid'); grid.innerHTML = '';
-            document.getElementById('slotsContainer').classList.remove('hidden');
-            document.getElementById('clientForm').classList.add('hidden');
-            res.slots.forEach(s => {
-                const div = document.createElement('div');
-                div.className = `slot-card ${s.status === 'DISPONIBLE' ? 'slot-available' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}`;
-                div.innerHTML = `<span class="text-lg font-bold">${s.time}</span><span class="text-[9px] uppercase">${s.status}</span>`;
-                if(s.status === 'DISPONIBLE') div.onclick = () => {
-                    document.querySelectorAll('.slot-card').forEach(c => c.classList.remove('slot-selected'));
-                    div.classList.add('slot-selected');
-                    document.getElementById('selectedTime').value = s.time;
-                    document.getElementById('displayTime').innerText = s.time;
-                    document.getElementById('clientForm').classList.remove('hidden');
-                    document.getElementById('clientForm').scrollIntoView({ behavior: 'smooth' });
-                };
-                grid.appendChild(div);
-            });
-            showLoader(false);
-            document.getElementById('slotsContainer').scrollIntoView({ behavior: 'smooth' });
-        }
+const S = {
+  p: { nav: 0, avail: {}, days: [1,2,3,4,5,6], date: null, time: null, nombre: "" },
+  l: { nav: 0, avail: {}, days: [1,2,3,4,5,6], date: null },
+  agenda: [], pending: [], jobs: [], clients: [], history: [],
+  histMode: "instrumento", editing: null
+};
 
-        async function submitBooking() {
-            const n = document.getElementById('clientName').value, p = document.getElementById('clientPhone').value, t = document.getElementById('selectedTime').value;
-            if(!n || !p) return Swal.fire('AVISO', 'Completa tus datos', 'warning');
-            showLoader(true);
-            await fetchAPI({ action: "bookAppointment", sheetId: PUBLIC_LUTHIER_ID, bookingData: { fecha: clickedDate, hora: t, cliente: n, telefono: p } });
-            Swal.fire('¡ÉXITO!', 'Solicitud enviada correctamente.', 'success').then(() => location.reload());
-        }
+/* ---------------- Utilidades ---------------- */
+const $ = id => document.getElementById(id);
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+function show(id) { ["view-portal","view-login","view-app"].forEach(v => $(v).classList.toggle("hidden", v !== id)); window.scrollTo(0, 0); }
+function loader(on) { $("loader").classList.toggle("hidden", !on); }
+function pad(n) { return String(n).padStart(2, "0"); }
+function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function parseYmd(s) { const p = String(s).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function niceDate(s, withDow = true) {
+  if (!s) return "";
+  const d = parseYmd(s); if (isNaN(d)) return s;
+  const txt = d.getDate() + " de " + MONTHS[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? " de " + d.getFullYear() : "");
+  if (!withDow) return txt;
+  const dow = d.toLocaleDateString("es-CO", { weekday: "long" });
+  return dow.charAt(0).toUpperCase() + dow.slice(1) + " " + txt;
+}
+function money(v) { if (v === "" || v === null || v === undefined) return ""; const n = Number(v); return isNaN(n) ? String(v) : "$" + n.toLocaleString("es-CO"); }
+function badge(estado) { return `<span class="badge ${ESTADO_CLASS[estado] || "b-libre"}">${esc(ESTADO_TXT[estado] || estado)}</span>`; }
 
-        // --- LUTHIER ---
-        function goLuthierHome() {
-            hideAll(); document.getElementById('view-dashboard').classList.remove('hidden');
-            ['panel-agenda', 'panel-clientes', 'panel-reparaciones'].forEach(p => document.getElementById(p).classList.add('hidden'));
-            document.getElementById('panel-luthier-home').classList.remove('hidden');
-            document.getElementById('btnBackLuthier').classList.add('hidden');
-        }
+function readSession() { try { return JSON.parse(localStorage.getItem("luthierUser")) || null; } catch (e) { return null; } }
+function saveSession(u) { try { localStorage.setItem("luthierUser", JSON.stringify(u)); } catch (e) {} }
+function clearSession() { try { localStorage.removeItem("luthierUser"); } catch (e) {} }
 
-        function showPanel(n) {
-            document.getElementById('panel-luthier-home').classList.add('hidden');
-            document.getElementById('btnBackLuthier').classList.remove('hidden');
-            document.getElementById(`panel-${n}`).classList.remove('hidden');
-            if(n === 'agenda') { luthierNav = 0; fetchMonthData(0, true); }
-            else if(n === 'clientes') loadClientes();
-            else if(n === 'reparaciones') loadReparaciones();
-        }
+// Números colombianos de 10 dígitos que empiezan por 3 → se les agrega el 57
+function waNumber(tel) {
+  let d = String(tel || "").replace(/\D/g, "");
+  if (d.length === 10 && d[0] === "3") d = "57" + d;
+  return d.length >= 10 ? d : "";
+}
+function waLink(tel, msg) { const n = waNumber(tel); return n ? `https://wa.me/${n}?text=${encodeURIComponent(msg)}` : ""; }
 
-        function selectLuthierDate(d) { luthierClickedDate = d; document.getElementById('displayLuthierDate').innerText = d; loadLuthierAgenda(d); }
+const Toast = Swal.mixin({ toast: true, position: "top", timer: 2200, showConfirmButton: false });
+const Ask = Swal.mixin({ confirmButtonColor: "#A4532C", cancelButtonColor: "#867769", reverseButtons: true });
 
-        async function loadLuthierAgenda(d) {
-            showLoader(true);
-            const res = await fetchAPI({ action: "getAgendaForDate", sheetId: currentUser.sheetId, date: d });
-            const tbody = document.getElementById('agendaTableBody'); tbody.innerHTML = '';
-            document.getElementById('luthierAgendaListContainer').classList.remove('hidden');
-            
-            res.data.forEach(c => {
-                const status = String(c.estado || "").toUpperCase().trim();
-                let actionHTML = '';
-                
-                if(status === 'PENDIENTE') {
-                    actionHTML = `<div class="flex flex-col gap-1">
-                        <button onclick="confirmCita('${c.id}', '${safeEnc(c.cliente)}', '${c.fecha}', '${c.hora}', '${c.telefono}')" class="bg-green-600 text-white p-2 rounded text-[9px] font-bold uppercase">CONFIRMAR</button>
-                        <button onclick="rejectCita('${c.id}')" class="bg-red-500 text-white p-2 rounded text-[9px] font-bold uppercase">RECHAZAR</button>
-                    </div>`;
-                } else if(status === 'CONFIRMADA') {
-                    actionHTML = `<div class="flex flex-col gap-1">
-                        <a href="https://wa.me/${String(c.telefono).replace(/\D/g,'')}" target="_blank" class="bg-blue-600 text-white p-2 rounded text-[9px] font-bold uppercase block text-center">CHAT</a>
-                        <button onclick="promptReleaseConfirmed('${c.id}', '${safeEnc(c.cliente)}', '${c.fecha}', '${c.hora}', '${c.telefono}')" class="bg-red-500 text-white p-2 rounded text-[9px] font-bold uppercase w-full">LIBERAR CITA</button>
-                    </div>`;
-                } else if(status === 'LIBRE') {
-                    actionHTML = `<button onclick="toggleSlot('${c.hora}', 'BLOQUEAR')" class="bg-gray-800 text-white p-2 rounded text-[9px] font-bold uppercase w-full">BLOQUEAR</button>`;
-                } else if(status === 'BLOQUEADO') {
-                    actionHTML = `<button onclick="toggleSlot('${c.hora}', 'LIBERAR')" class="bg-white border p-2 rounded text-[9px] font-bold uppercase w-full">LIBERAR</button>`;
-                } else {
-                    actionHTML = `<span class="text-[8px] font-bold text-gray-400 uppercase">${status}</span>`;
-                }
+async function api(action, payload = {}) {
+  const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action, ...payload }) });
+  const j = await r.json();
+  if (j.status !== "success") throw new Error(j.message || "Algo salió mal");
+  return j;
+}
+async function run(fn) {
+  loader(true);
+  try { return await fn(); }
+  catch (e) { Ask.fire({ icon: "error", title: "Ups", text: e.message || "No se pudo conectar. Revisa tu internet." }); }
+  finally { loader(false); }
+}
 
-                tbody.innerHTML += `<tr class="border-b ${status === 'PENDIENTE' ? 'bg-yellow-50' : ''}">
-                    <td class="p-4 font-bold text-sm">${c.hora}</td>
-                    <td class="p-4"><p class="font-bold text-xs uppercase">${c.cliente || '-'}</p><p class="text-[9px] text-gray-400 font-bold">${status}</p></td>
-                    <td class="p-4 text-center">${actionHTML}</td>
-                </tr>`;
-            });
-            showLoader(false);
-            document.getElementById('luthierAgendaListContainer').scrollIntoView({ behavior: 'smooth' });
-        }
+// Muestra un aviso con botón de WhatsApp (un enlace normal, para que el celular no lo bloquee)
+function offerWhatsApp(title, text, tel, msg) {
+  const link = waLink(tel, msg);
+  const html = esc(text) + (link
+    ? `<div style="margin-top:16px"><a class="btn btn-wa" href="${link}" target="_blank" rel="noopener" onclick="Swal.close()"><i class="fa-brands fa-whatsapp"></i> Avisar por WhatsApp</a></div>`
+    : `<p class="small" style="color:var(--red);margin-top:12px">Este cliente no tiene un número de WhatsApp válido.</p>`);
+  return Ask.fire({ icon: "success", title, html, showConfirmButton: true, confirmButtonText: "Listo", confirmButtonColor: "#867769" });
+}
 
-        async function promptReleaseConfirmed(id, cEnc, f, h, tel) {
-            const cliente = decodeURIComponent(cEnc);
-            const { value } = await Swal.fire({ 
-                title: '¿LIBERAR CITA?', 
-                text: `Se cancelará la cita de ${cliente}. ¿Deseas abrir WhatsApp para avisarle?`, 
-                icon: 'warning', 
-                showCancelButton: true,
-                confirmButtonText: 'SÍ, LIBERAR Y AVISAR',
-                cancelButtonText: 'CANCELAR'
-            });
-            if(value) {
-                showLoader(true);
-                await fetchAPI({ action: "confirmAppointment", sheetId: currentUser.sheetId, citaId: id, status: 'CANCELADA' });
-                const msg = `HOLA ${cliente}, LAMENTO INFORMARTE QUE DEBEMOS CANCELAR TU CITA DEL DÍA ${f} A LAS ${h}. POR FAVOR, ESCRÍBENOS PARA REAGENDAR.`;
-                window.open(`https://wa.me/${String(tel).replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
-                loadLuthierAgenda(luthierClickedDate);
-                showLoader(false);
-            }
-        }
+/* ---------------- Calendario ---------------- */
+function renderCal(el, offset, avail, days, selected, onPick, isLuthier) {
+  const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + offset);
+  const y = base.getFullYear(), m = base.getMonth();
+  const first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  el.innerHTML = DOW.map(d => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < first; i++) el.insertAdjacentHTML("beforeend", `<div class="day empty"></div>`);
+  for (let d = 1; d <= total; d++) {
+    const date = new Date(y, m, d), key = ymd(date);
+    const cell = document.createElement("div");
+    cell.className = "day"; cell.textContent = d; cell.dataset.date = key;
+    const off = date < today || !days.includes(date.getDay());
+    if (date.getTime() === today.getTime()) cell.classList.add("today");
+    if (off && !(isLuthier && date >= today)) { cell.classList.add("off"); }
+    else {
+      if (off) cell.classList.add("off");
+      if (avail[key] === "FULL") { cell.classList.add("full"); if (!isLuthier) cell.classList.add("locked"); }
+      else if (avail[key] === "PARTIAL" && isLuthier) cell.classList.add("partial");
+      if (key === selected) cell.classList.add("sel");
+      if (isLuthier || avail[key] !== "FULL") cell.onclick = () => onPick(key);
+      if (isLuthier && off) cell.style.cursor = "pointer";
+    }
+    el.appendChild(cell);
+  }
+  return MONTHS[m] + " " + y;
+}
 
-        async function toggleSlot(h, a) {
-            showLoader(true);
-            await fetchAPI({ action: "toggleBlockSlot", sheetId: currentUser.sheetId, date: luthierClickedDate, time: h, blockAction: a });
-            loadLuthierAgenda(luthierClickedDate);
-            fetchMonthData(luthierNav, true);
-        }
+/* ================================================================
+   PORTAL DE CLIENTES
+   ================================================================ */
+async function startPortal() {
+  show("view-portal");
+  await run(async () => {
+    try {
+      const r = await api("getPublicProfile", { luthier: portalUser });
+      S.p.nombre = r.data.nombre; S.p.days = r.data.diasLaborales || S.p.days;
+      $("portalName").textContent = r.data.nombre;
+      $("portalIntro").textContent = `Elige un día y una hora disponibles. ${r.data.nombre} te confirmará la cita por WhatsApp.`;
+      document.title = "Citas con " + r.data.nombre;
+    } catch (e) {
+      $("portalName").textContent = "Luthier no encontrado";
+      $("portalIntro").textContent = "";
+      $("portalFlow").classList.add("hidden"); $("portalError").classList.remove("hidden");
+      throw e;
+    }
+  });
+  if (S.p.nombre) loadPortalMonth();
+}
 
-        async function toggleFullDay(a) {
-            const { value } = await Swal.fire({ title: `¿${a} DÍA?`, icon: 'question', showCancelButton: true });
-            if(value) {
-                showLoader(true);
-                await fetchAPI({ action: "toggleFullDayBlock", sheetId: currentUser.sheetId, date: luthierClickedDate, blockAction: a });
-                loadLuthierAgenda(luthierClickedDate);
-                fetchMonthData(luthierNav, true);
-            }
-        }
+async function loadPortalMonth() {
+  const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + S.p.nav);
+  await run(async () => {
+    const r = await api("getMonthAvailability", { luthier: portalUser, year: base.getFullYear(), month: base.getMonth() + 1 });
+    S.p.avail = r.data || {}; if (r.diasLaborales) S.p.days = r.diasLaborales;
+  });
+  drawPortalCal();
+}
+function drawPortalCal() {
+  $("pMonth").textContent = renderCal($("pCal"), S.p.nav, S.p.avail, S.p.days, S.p.date, pickPortalDate, false);
+  $("pPrev").disabled = S.p.nav <= 0; $("pNext").disabled = S.p.nav >= 5;
+}
+function portalMonth(d) { S.p.nav = Math.min(5, Math.max(0, S.p.nav + d)); loadPortalMonth(); }
 
-        async function confirmCita(id, cEnc, f, h, tel) {
-            const cliente = decodeURIComponent(cEnc);
-            const { value } = await Swal.fire({ title: '¿CONFIRMAR?', text: `${cliente} - ${h}`, icon: 'question', showCancelButton: true });
-            if(value) {
-                showLoader(true);
-                await fetchAPI({ action: "confirmAppointment", sheetId: currentUser.sheetId, citaId: id, status: 'CONFIRMADA' });
-                const msg = `HOLA ${cliente}, TU RESERVA PARA EL DÍA ${f} A LAS ${h} HA SIDO CONFIRMADA.`;
-                window.open(`https://wa.me/${String(tel).replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
-                loadLuthierAgenda(luthierClickedDate);
-                showLoader(false);
-            }
-        }
+async function pickPortalDate(date) {
+  S.p.date = date; S.p.time = null; drawPortalCal();
+  $("pFormCard").classList.add("hidden");
+  const r = await run(() => api("getAvailableSlots", { luthier: portalUser, date }));
+  if (!r) return;
+  $("pDateLabel").textContent = niceDate(date);
+  const free = r.slots.filter(s => s.status === "DISPONIBLE");
+  $("pSlots").innerHTML = free.length ? "" : `<p class="muted small" style="grid-column:1/-1">No quedan horas disponibles este día. Prueba con otro.</p>`;
+  r.slots.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "slot" + (s.status === "DISPONIBLE" ? "" : " no");
+    b.textContent = s.time;
+    if (s.status === "DISPONIBLE") b.onclick = () => {
+      document.querySelectorAll("#pSlots .slot").forEach(x => x.classList.remove("sel"));
+      b.classList.add("sel"); S.p.time = s.time;
+      $("pSummary").textContent = `${niceDate(date)} a las ${s.time}`;
+      $("pFormCard").classList.remove("hidden");
+      $("pFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }; else b.disabled = true;
+    $("pSlots").appendChild(b);
+  });
+  $("pSlotsCard").classList.remove("hidden");
+  $("pSlotsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
-        async function rejectCita(id) {
-            const { value } = await Swal.fire({ title: '¿RECHAZAR?', icon: 'warning', showCancelButton: true });
-            if(value) {
-                showLoader(true);
-                await fetchAPI({ action: "confirmAppointment", sheetId: currentUser.sheetId, citaId: id, status: 'RECHAZADA' });
-                loadLuthierAgenda(luthierClickedDate);
-                showLoader(false);
-            }
-        }
+async function submitBooking() {
+  const nombre = $("pName").value.trim(), tel = $("pPhone").value.trim();
+  if (!nombre) return Ask.fire({ icon: "warning", title: "Falta tu nombre" });
+  if (tel.replace(/\D/g, "").length < 7) return Ask.fire({ icon: "warning", title: "Revisa tu WhatsApp", text: "Escribe un número válido para que puedan confirmarte." });
+  const ok = await run(() => api("bookAppointment", { luthier: portalUser, bookingData: { fecha: S.p.date, hora: S.p.time, cliente: nombre, telefono: tel } }));
+  if (!ok) { if (S.p.date) pickPortalDate(S.p.date); return; }
+  $("doneText").textContent = `Pediste cita con ${S.p.nombre} el ${niceDate(S.p.date).toLowerCase()} a las ${S.p.time}. Te confirmarán por WhatsApp.`;
+  $("portalFlow").classList.add("hidden"); $("portalDone").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function resetPortal() {
+  S.p.date = null; S.p.time = null;
+  ["pSlotsCard","pFormCard","portalDone"].forEach(id => $(id).classList.add("hidden"));
+  $("portalFlow").classList.remove("hidden");
+  loadPortalMonth();
+}
+function goLuthierSide(e) { e.preventDefault(); location.href = location.pathname; }
 
-        // --- TRABAJOS ---
-        async function loadReparaciones() {
-            showLoader(true);
-            const res = await fetchAPI({ action: "getDashboardData", sheetId: currentUser.sheetId });
-            const container = document.getElementById('activeJobsContainer'); container.innerHTML = '';
-            res.data.forEach(j => {
-                container.innerHTML += `
-                    <div class="bg-white p-5 rounded-lg shadow-sm border border-l-4 border-l-gray-900 flex justify-between items-center">
-                        <div>
-                            <h4 class="font-bold uppercase text-sm">${j.cliente}</h4>
-                            <p class="text-[10px] text-gray-500 font-bold uppercase">${j.instrumento} / SN: ${j.serie}</p>
-                        </div>
-                        <button onclick='finishJob(${JSON.stringify(j)})' class="bg-red-600 text-white px-4 py-2 rounded font-bold text-[10px] uppercase shadow">FINALIZAR</button>
-                    </div>`;
-            });
-            showLoader(false);
-        }
+/* ================================================================
+   ACCESO
+   ================================================================ */
+$("loginForm").onsubmit = async e => {
+  e.preventDefault();
+  const r = await run(() => api("login", { usuario: $("user").value.trim(), clave: $("pass").value }));
+  if (!r) return;
+  me = r.data; saveSession(me); startApp();
+};
+async function logout() {
+  const { isConfirmed } = await Ask.fire({ title: "¿Cerrar sesión?", showCancelButton: true, confirmButtonText: "Salir", cancelButtonText: "Cancelar" });
+  if (!isConfirmed) return;
+  clearSession(); me = null; location.href = location.pathname;
+}
 
-        async function finishJob(j) {
-            const { value } = await Swal.fire({ title: '¿LISTO?', icon: 'success', showCancelButton: true });
-            if(value) {
-                showLoader(true);
-                await fetchAPI({ action: "saveTicket", sheetId: currentUser.sheetId, ticketData: { id: j.ticketId, estado: "TERMINADO" } });
-                const msg = `¡HOLA ${j.cliente}! TU ${j.instrumento} YA ESTÁ LISTO PARA RECOGER.`;
-                window.open(`https://wa.me/${String(j.telefono || "").replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
-                loadReparaciones();
-                showLoader(false);
-            }
-        }
+/* ================================================================
+   PANEL DEL LUTHIER
+   ================================================================ */
+function shareUrl() { return location.origin + location.pathname + "?luthier=" + encodeURIComponent(me.usuario); }
 
-        async function loadClientes() {
-            showLoader(true);
-            const res = await fetchAPI({ action: "getClientsData", sheetId: currentUser.sheetId });
-            const container = document.getElementById('clientesContainer'); container.innerHTML = '';
-            res.data.forEach((c, i) => {
-                container.innerHTML += `<div class="bg-white p-4 rounded shadow-sm border font-bold uppercase text-xs cursor-pointer hover:bg-gray-50" onclick="toggleElement('c_info_${i}')"><span class="fa-solid fa-user mr-2 text-gray-400"></span>${c.cliente}</div>
-                <div id="c_info_${i}" class="hidden p-4 bg-gray-50 border-x border-b rounded-b space-y-2">
-                    ${c.instrumentos.map(ins => `<p class="text-[10px] font-bold text-gray-600 uppercase">🎸 ${ins.nombre} (${ins.trabajos.length} TRABAJOS)</p>`).join('')}
-                </div>`;
-            });
-            showLoader(false);
-        }
+function startApp() {
+  show("view-app");
+  $("helloName").textContent = "Hola, " + (me.nombre || me.usuario);
+  const t = new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  $("todayLabel").textContent = t.charAt(0).toUpperCase() + t.slice(1);
+  const url = shareUrl();
+  $("shareUrl").textContent = url;
+  $("shareOpen").href = url;
+  $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(`Reserva tu cita en mi taller aquí: ${url}`);
+  goPanel("home");
+}
 
-        document.getElementById('loginForm').onsubmit = async (e) => {
-            e.preventDefault(); showLoader(true);
-            const res = await fetchAPI({ action: "login", usuario: document.getElementById('user').value, clave: document.getElementById('pass').value });
-            if(res.status === 'success') { currentUser = res.data; localStorage.setItem('luthierUser', JSON.stringify(currentUser)); goLuthierHome(); }
-            else Swal.fire('ERROR', 'Usuario o clave incorrectos', 'error');
-            showLoader(false);
-        };
+async function refreshCounts() {
+  try {
+    const [p, j] = await Promise.all([api("getPendingRequests", { sheetId: me.sheetId }), api("getActiveJobs", { sheetId: me.sheetId })]);
+    S.pending = p.data; S.jobs = j.data;
+    $("cntPending").textContent = p.data.length + " por confirmar"; $("cntPending").classList.toggle("hidden", !p.data.length);
+    $("cntJobs").textContent = j.data.length + " activos"; $("cntJobs").classList.toggle("hidden", !j.data.length);
+  } catch (e) { /* los contadores son opcionales */ }
+}
 
-        function openNewTicketModal() { document.getElementById('modalNewTicket').classList.remove('hidden'); }
-        function closeNewTicketModal() { document.getElementById('modalNewTicket').classList.add('hidden'); }
-        document.getElementById('newTicketForm').onsubmit = async (e) => {
-            e.preventDefault(); showLoader(true);
-            const d = Object.fromEntries(new FormData(e.target));
-            await fetchAPI({ action: "saveTicket", sheetId: currentUser.sheetId, ticketData: d });
-            closeNewTicketModal(); loadReparaciones(); showLoader(false);
-        };
-        
-        if(currentUser) goLuthierHome();
-    </script>
+function goPanel(name) {
+  ["home","agenda","trabajos","historia"].forEach(p => $("panel-" + p).classList.toggle("hidden", p !== name));
+  const titles = { home: "Luthier Manager", agenda: "Agenda", trabajos: "Trabajos", historia: "Hoja de vida" };
+  $("topTitle").textContent = titles[name];
+  $("btnBack").classList.toggle("hidden", name === "home");
+  $("topLogo").classList.toggle("hidden", name !== "home");
+  window.scrollTo(0, 0);
+  if (name === "home") refreshCounts();
+  if (name === "agenda") { S.l.nav = 0; S.l.date = null; $("dayCard").classList.add("hidden"); loadAgenda(); }
+  if (name === "trabajos") loadJobs();
+  if (name === "historia") loadHistory();
+}
+
+/* ---------------- Agenda ---------------- */
+async function loadAgenda() {
+  await run(async () => {
+    const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + S.l.nav);
+    const [m, p] = await Promise.all([
+      api("getMonthAvailability", { sheetId: me.sheetId, year: base.getFullYear(), month: base.getMonth() + 1 }),
+      api("getPendingRequests", { sheetId: me.sheetId })
+    ]);
+    S.l.avail = m.data || {}; if (m.diasLaborales) S.l.days = m.diasLaborales;
+    S.pending = p.data;
+  });
+  drawPending(); drawLuthierCal();
+}
+function drawLuthierCal() { $("lMonth").textContent = renderCal($("lCal"), S.l.nav, S.l.avail, S.l.days, S.l.date, pickLuthierDate, true); }
+async function luthierMonth(d) {
+  S.l.nav += d;
+  await run(async () => {
+    const base = new Date(); base.setDate(1); base.setMonth(base.getMonth() + S.l.nav);
+    const m = await api("getMonthAvailability", { sheetId: me.sheetId, year: base.getFullYear(), month: base.getMonth() + 1 });
+    S.l.avail = m.data || {};
+  });
+  drawLuthierCal();
+}
+
+function drawPending() {
+  $("pendingWrap").classList.toggle("hidden", !S.pending.length);
+  $("calLabel").style.marginTop = S.pending.length ? "" : "0";
+  $("pendingList").innerHTML = S.pending.map((c, i) => `
+    <div class="item">
+      <div class="row"><h4>${esc(c.cliente)}</h4><span class="spacer"></span>${badge("PENDIENTE")}</div>
+      <div class="meta">${esc(niceDate(c.fecha))} · ${esc(c.hora)}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-sm btn-primary" onclick="confirmCita('p',${i})"><i class="fa-solid fa-check"></i> Confirmar</button>
+        <button class="btn btn-sm btn-danger" onclick="rejectCita('p',${i})">Rechazar</button>
+        <button class="btn btn-sm" onclick="pickLuthierDate('${c.fecha}')">Ver día</button>
+      </div>
+    </div>`).join("");
+}
+
+async function pickLuthierDate(date) {
+  S.l.date = date;
+  const target = parseYmd(date), now = new Date();
+  const wantNav = (target.getFullYear() - now.getFullYear()) * 12 + target.getMonth() - now.getMonth();
+  if (wantNav !== S.l.nav) { S.l.nav = wantNav; await luthierMonth(0); } else drawLuthierCal();
+  await loadDay();
+  $("dayCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function loadDay() {
+  const r = await run(() => api("getAgendaForDate", { sheetId: me.sheetId, date: S.l.date }));
+  if (!r) return;
+  S.agenda = r.data;
+  $("dayTitle").textContent = niceDate(S.l.date);
+  $("dayNote").classList.toggle("hidden", r.laborable !== false);
+  $("dayRows").innerHTML = S.agenda.map((c, i) => {
+    let actions = "";
+    if (c.estado === "PENDIENTE") actions = `
+      <button class="btn btn-sm btn-primary" onclick="confirmCita('a',${i})"><i class="fa-solid fa-check"></i> Confirmar</button>
+      <button class="btn btn-sm btn-danger" onclick="rejectCita('a',${i})">Rechazar</button>`;
+    else if (c.estado === "CONFIRMADA") actions = `
+      <button class="btn btn-sm btn-soft" onclick="receiveFromCita(${i})"><i class="fa-solid fa-screwdriver-wrench"></i> Recibir instrumento</button>
+      ${waLink(c.telefono, "Hola " + c.cliente) ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${waLink(c.telefono, "Hola " + c.cliente + ", ")}"><i class="fa-brands fa-whatsapp"></i></a>` : ""}
+      <button class="btn btn-sm btn-danger" onclick="cancelCita(${i})">Cancelar cita</button>`;
+    else if (c.estado === "LIBRE") actions = `<button class="btn btn-sm" onclick="toggleSlot(${i},'BLOQUEAR')"><i class="fa-solid fa-lock"></i> Bloquear</button>`;
+    else if (c.estado === "BLOQUEADO") actions = `<button class="btn btn-sm" onclick="toggleSlot(${i},'LIBERAR')"><i class="fa-solid fa-lock-open"></i> Liberar</button>`;
+    const who = c.estado === "LIBRE" ? `<span class="muted small">Hora libre</span>`
+      : c.estado === "BLOQUEADO" ? `<span class="muted small">Bloqueada</span>`
+      : `<strong>${esc(c.cliente)}</strong>`;
+    return `<div class="agenda-row ${c.estado === "PENDIENTE" ? "is-pending" : ""}">
+      <div class="hour">${esc(c.hora)}</div>
+      <div><div class="row" style="gap:8px">${who}${["LIBRE","BLOQUEADO"].includes(c.estado) ? "" : badge(c.estado)}</div>
+      <div class="actions">${actions}</div></div></div>`;
+  }).join("");
+  $("dayCard").classList.remove("hidden");
+}
+
+function citaFrom(src, i) { return src === "p" ? S.pending[i] : S.agenda[i]; }
+
+async function afterAgendaChange() {
+  const m = await api("getMonthAvailability", { sheetId: me.sheetId, year: Number((S.l.date || ymd(new Date())).slice(0,4)), month: Number((S.l.date || ymd(new Date())).slice(5,7)) }).catch(() => null);
+  const p = await api("getPendingRequests", { sheetId: me.sheetId }).catch(() => null);
+  if (m) S.l.avail = m.data || {};
+  if (p) S.pending = p.data;
+  drawPending(); drawLuthierCal();
+  if (S.l.date) await loadDay();
+}
+
+async function confirmCita(src, i) {
+  const c = citaFrom(src, i);
+  const { isConfirmed } = await Ask.fire({ title: "¿Confirmar cita?", text: `${c.cliente} · ${niceDate(c.fecha)} a las ${c.hora}`, icon: "question", showCancelButton: true, confirmButtonText: "Confirmar", cancelButtonText: "Volver" });
+  if (!isConfirmed) return;
+  const ok = await run(async () => { await api("confirmAppointment", { sheetId: me.sheetId, citaId: c.id, status: "CONFIRMADA" }); await afterAgendaChange(); return true; });
+  if (ok) offerWhatsApp("Cita confirmada", "Avísale al cliente que su cita quedó confirmada.", c.telefono,
+    `Hola ${c.cliente}, tu cita con ${me.nombre} para el ${niceDate(c.fecha).toLowerCase()} a las ${c.hora} quedó confirmada. ¡Te esperamos!`);
+}
+
+async function rejectCita(src, i) {
+  const c = citaFrom(src, i);
+  const { isConfirmed } = await Ask.fire({ title: "¿Rechazar solicitud?", text: `${c.cliente} · ${niceDate(c.fecha)} a las ${c.hora}`, icon: "warning", showCancelButton: true, confirmButtonText: "Rechazar", cancelButtonText: "Volver" });
+  if (!isConfirmed) return;
+  const ok = await run(async () => { await api("confirmAppointment", { sheetId: me.sheetId, citaId: c.id, status: "RECHAZADA" }); await afterAgendaChange(); return true; });
+  if (ok) offerWhatsApp("Solicitud rechazada", "Si quieres, avísale al cliente para que elija otra hora.", c.telefono,
+    `Hola ${c.cliente}, no podremos atenderte el ${niceDate(c.fecha).toLowerCase()} a las ${c.hora}. Por favor elige otra hora en el enlace de reservas.`);
+}
+
+async function cancelCita(i) {
+  const c = S.agenda[i];
+  const { isConfirmed } = await Ask.fire({ title: "¿Cancelar esta cita?", text: `${c.cliente} · ${c.hora}. La hora quedará libre.`, icon: "warning", showCancelButton: true, confirmButtonText: "Cancelar cita", cancelButtonText: "Volver" });
+  if (!isConfirmed) return;
+  const ok = await run(async () => { await api("confirmAppointment", { sheetId: me.sheetId, citaId: c.id, status: "CANCELADA" }); await afterAgendaChange(); return true; });
+  if (ok) offerWhatsApp("Cita cancelada", "Avísale al cliente para reagendar.", c.telefono,
+    `Hola ${c.cliente}, debemos cancelar tu cita del ${niceDate(c.fecha).toLowerCase()} a las ${c.hora}. Escríbenos para reagendar.`);
+}
+
+async function toggleSlot(i, action) {
+  const c = S.agenda[i];
+  await run(async () => { await api("toggleBlockSlot", { sheetId: me.sheetId, date: S.l.date, time: c.hora, blockAction: action }); await afterAgendaChange(); });
+}
+async function fullDay(action) {
+  const { isConfirmed } = await Ask.fire({ title: action === "BLOQUEAR" ? "¿Bloquear todo el día?" : "¿Liberar las horas bloqueadas?", text: action === "BLOQUEAR" ? "Las citas ya agendadas se mantienen." : "", icon: "question", showCancelButton: true, confirmButtonText: "Sí", cancelButtonText: "Volver" });
+  if (!isConfirmed) return;
+  await run(async () => { await api("toggleFullDayBlock", { sheetId: me.sheetId, date: S.l.date, blockAction: action }); await afterAgendaChange(); });
+}
+
+function receiveFromCita(i) { const c = S.agenda[i]; openNewTicket({ cliente: c.cliente, telefono: c.telefono }); }
+
+/* ---------------- Trabajos ---------------- */
+async function loadJobs() {
+  await run(async () => { S.jobs = (await api("getActiveJobs", { sheetId: me.sheetId })).data; });
+  drawJobs();
+}
+function drawJobs() {
+  const groups = ["RECIBIDO", "EN PROCESO", "TERMINADO"];
+  if (!S.jobs.length) {
+    $("jobsList").innerHTML = `<div class="empty-state"><i class="fa-solid fa-guitar"></i>No hay instrumentos en el taller.<br>Usa “Recibir instrumento” cuando llegue uno.</div>`;
+    return;
+  }
+  $("jobsList").innerHTML = groups.map(g => {
+    const list = S.jobs.map((j, i) => ({ j, i })).filter(x => x.j.estado === g);
+    if (!list.length) return "";
+    const label = g === "TERMINADO" ? "Listos para entregar" : ESTADO_TXT[g];
+    return `<div class="section-label">${label} · ${list.length}</div><div class="list">` + list.map(({ j, i }) => `
+      <div class="item item-click" onclick="openEdit(${i})">
+        <div class="row"><h4>${esc(j.instrumento)}${j.marca ? " · " + esc(j.marca) : ""}</h4><span class="spacer"></span>${badge(j.estado)}</div>
+        <div class="meta">${esc(j.cliente)}${j.serie ? " · Serie " + esc(j.serie) : ""} · Ingresó ${esc(niceDate(j.fechaIngreso, false))}</div>
+        ${j.diagnostico ? `<div class="small" style="margin-top:6px;color:var(--ink-2)">${esc(j.diagnostico)}</div>` : ""}
+      </div>`).join("") + `</div>`;
+  }).join("");
+}
+
+async function openNewTicket(pre = {}) {
+  const f = $("newForm"); f.reset();
+  $("nCliente").value = pre.cliente || ""; $("nTel").value = pre.telefono || "";
+  $("modal-new").classList.remove("hidden");
+  try {
+    if (!S.clients.length) S.clients = (await api("getClients", { sheetId: me.sheetId })).data;
+    $("dlClientes").innerHTML = S.clients.map(c => `<option value="${esc(c.nombre)}">`).join("");
+  } catch (e) {}
+}
+$("nCliente").addEventListener("input", () => {
+  const c = S.clients.find(x => x.nombre.toLowerCase() === $("nCliente").value.trim().toLowerCase());
+  if (c && c.telefono && !$("nTel").value) $("nTel").value = c.telefono;
+});
+$("newForm").onsubmit = async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  const ok = await run(async () => { await api("createTicket", { sheetId: me.sheetId, ticketData: d }); return true; });
+  if (!ok) return;
+  closeModal("modal-new"); S.clients = [];
+  Toast.fire({ icon: "success", title: "Instrumento recibido" });
+  goPanel("trabajos");
+};
+
+function setEstado(v) { document.querySelectorAll("#eEstado button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); }
+document.querySelectorAll("#eEstado button").forEach(b => b.onclick = () => setEstado(b.dataset.v));
+function currentEstado() { const b = document.querySelector("#eEstado button.on"); return b ? b.dataset.v : "RECIBIDO"; }
+
+function openEdit(i, fromHistory = false) {
+  const j = fromHistory ? S.history[i] : S.jobs[i];
+  S.editing = { ...j, fromHistory };
+  $("eTitle").textContent = j.instrumento + (j.marca ? " · " + j.marca : "");
+  $("eSub").textContent = `${j.cliente}${j.serie ? " · Serie " + j.serie : ""} · Ingresó ${niceDate(j.fechaIngreso, false)}`;
+  const f = $("editForm");
+  f.diagnostico.value = j.diagnostico || ""; f.trabajo.value = j.trabajo || ""; f.repuestos.value = j.repuestos || ""; f.costo.value = j.costo === "" ? "" : j.costo;
+  setEstado(j.estado);
+  const link = waLink(j.telefono, `Hola ${j.cliente}, te escribo por tu ${j.instrumento}.`);
+  $("eWa").classList.toggle("hidden", !link); if (link) $("eWa").href = link;
+  $("modal-edit").classList.remove("hidden");
+}
+$("editForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, j = S.editing, estado = currentEstado();
+  const data = { id: j.id, estado, diagnostico: f.diagnostico.value, trabajo: f.trabajo.value, repuestos: f.repuestos.value, costo: f.costo.value };
+  const ok = await run(async () => { await api("updateTicket", { sheetId: me.sheetId, ticketData: data }); return true; });
+  if (!ok) return;
+  closeModal("modal-edit");
+  if (j.fromHistory) await loadHistory(); else await loadJobs();
+  if (estado === "TERMINADO" && j.estado !== "TERMINADO") {
+    const costo = money(String(data.costo).replace(/[^\d.]/g, "") || "");
+    offerWhatsApp("¡Trabajo terminado!", "Avísale al cliente que puede pasar a recoger su instrumento.", j.telefono,
+      `¡Hola ${j.cliente}! Tu ${j.instrumento}${j.marca ? " " + j.marca : ""} ya está listo para recoger.${costo ? " Valor: " + costo + "." : ""}`);
+  } else Toast.fire({ icon: "success", title: estado === "ENTREGADO" ? "Marcado como entregado" : "Cambios guardados" });
+};
+
+function closeModal(id) { $(id).classList.add("hidden"); }
+
+/* ---------------- Hoja de vida ---------------- */
+async function loadHistory() {
+  await run(async () => {
+    const [h, c] = await Promise.all([api("getHistory", { sheetId: me.sheetId }), api("getClients", { sheetId: me.sheetId })]);
+    S.history = h.data; S.clients = c.data;
+  });
+  renderHistory();
+}
+function setHistMode(m) {
+  S.histMode = m;
+  document.querySelectorAll("#histSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $("histQ").placeholder = m === "instrumento" ? "Buscar instrumento, marca o serie…" : "Buscar cliente o teléfono…";
+  $("histQ").value = ""; renderHistory();
+}
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+function groupInstruments(items) {
+  const map = new Map();
+  items.forEach(x => {
+    const key = [x.cliente, x.instrumento, x.marca, x.serie].map(norm).join("|");
+    if (!map.has(key)) map.set(key, { instrumento: x.instrumento, marca: x.marca, serie: x.serie, cliente: x.cliente, telefono: x.telefono, list: [] });
+    const g = map.get(key); g.list.push(x); if (!g.telefono && x.telefono) g.telefono = x.telefono;
+  });
+  const out = [...map.values()];
+  out.forEach(g => g.list.sort((a, b) => (b.fechaIngreso || "").localeCompare(a.fechaIngreso || "")));
+  return out.sort((a, b) => (b.list[0].fechaIngreso || "").localeCompare(a.list[0].fechaIngreso || ""));
+}
+
+function timelineHtml(list) {
+  return `<div class="timeline">` + list.map(x => {
+    const idx = S.history.indexOf(x);
+    const rows = [
+      ["Ingreso", niceDate(x.fechaIngreso, false)],
+      x.fechaEntrega ? ["Entrega", niceDate(x.fechaEntrega, false)] : null,
+      x.diagnostico ? ["Diagnóstico", x.diagnostico] : null,
+      x.trabajo ? ["Trabajo", x.trabajo] : null,
+      x.repuestos ? ["Repuestos", x.repuestos] : null,
+      x.costo !== "" && x.costo !== null ? ["Costo", money(x.costo)] : null
+    ].filter(Boolean);
+    return `<div class="tl-item" onclick="openEdit(${idx}, true)">
+      <div class="row"><strong class="small">${esc(niceDate(x.fechaIngreso, false))}</strong><span class="spacer"></span>${badge(x.estado)}</div>
+      <dl class="tl-grid">${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
+    </div>`;
+  }).join("") + `</div>`;
+}
+
+function renderHistory() {
+  const q = norm($("histQ").value.trim());
+  const el = $("histList");
+  if (S.histMode === "instrumento") {
+    let groups = groupInstruments(S.history);
+    if (q) groups = groups.filter(g => norm([g.instrumento, g.marca, g.serie].join(" ")).includes(q));
+    if (!groups.length) { el.innerHTML = `<div class="empty-state"><i class="fa-solid fa-book-open"></i>${q ? "No hay instrumentos que coincidan." : "Aún no hay reparaciones registradas."}</div>`; return; }
+    el.innerHTML = groups.map(g => `
+      <details class="hv">
+        <summary>
+          <span class="hv-ico"><i class="fa-solid fa-guitar"></i></span>
+          <span><strong>${esc(g.instrumento)}${g.marca ? " · " + esc(g.marca) : ""}</strong>
+          <div class="meta">${g.serie ? "Serie " + esc(g.serie) : "Sin serial"} · ${esc(g.cliente)}</div>
+          <div class="tiny muted">${g.list.length} ${g.list.length === 1 ? "reparación" : "reparaciones"} · última ${esc(niceDate(g.list[0].fechaIngreso, false))}</div></span>
+          <i class="fa-solid fa-chevron-right chev"></i>
+        </summary>
+        <div class="hv-body">${timelineHtml(g.list)}</div>
+      </details>`).join("");
+  } else {
+    const clients = new Map();
+    S.clients.forEach(c => clients.set(norm(c.nombre), { nombre: c.nombre, telefono: c.telefono, items: [] }));
+    S.history.forEach(x => {
+      const k = norm(x.cliente);
+      if (!clients.has(k)) clients.set(k, { nombre: x.cliente, telefono: x.telefono, items: [] });
+      const c = clients.get(k); c.items.push(x); if (!c.telefono && x.telefono) c.telefono = x.telefono;
+    });
+    let list = [...clients.values()].filter(c => c.nombre);
+    if (q) list = list.filter(c => norm(c.nombre).includes(q) || String(c.telefono).replace(/\D/g, "").includes(q.replace(/\D/g, "") || "§"));
+    list.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    if (!list.length) { el.innerHTML = `<div class="empty-state"><i class="fa-regular fa-user"></i>${q ? "No hay clientes que coincidan." : "Aún no hay clientes registrados."}</div>`; return; }
+    el.innerHTML = list.map(c => {
+      const inst = groupInstruments(c.items);
+      const wa = waLink(c.telefono, `Hola ${c.nombre}, `);
+      return `<details class="hv">
+        <summary>
+          <span class="hv-ico" style="background:var(--blue-soft);color:var(--blue)"><i class="fa-regular fa-user"></i></span>
+          <span><strong>${esc(c.nombre)}</strong>
+          <div class="meta">${c.telefono ? esc(c.telefono) : "Sin teléfono"} · ${inst.length} ${inst.length === 1 ? "instrumento" : "instrumentos"}</div></span>
+          <i class="fa-solid fa-chevron-right chev"></i>
+        </summary>
+        <div class="hv-body">
+          ${wa ? `<div style="margin-top:12px"><a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${wa}"><i class="fa-brands fa-whatsapp"></i> Escribir</a></div>` : ""}
+          ${inst.length ? inst.map(g => `<div class="inst-block"><div class="inst-name">${esc(g.instrumento)}${g.marca ? " · " + esc(g.marca) : ""} <span class="muted small" style="font-weight:400">${g.serie ? "· Serie " + esc(g.serie) : "· Sin serial"}</span></div>${timelineHtml(g.list)}</div>`).join("")
+            : `<p class="muted small" style="margin-top:12px">Este cliente aún no tiene reparaciones.</p>`}
+        </div>
+      </details>`;
+    }).join("");
+  }
+}
+
+/* ---------------- Copiar enlace ---------------- */
+async function copyLink() {
+  const url = shareUrl();
+  try { await navigator.clipboard.writeText(url); }
+  catch (e) { const t = document.createElement("textarea"); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (_) {} t.remove(); }
+  Toast.fire({ icon: "success", title: "Enlace copiado" });
+}
+
+/* ================================================================
+   ARRANQUE
+   ================================================================ */
+if (me && !me.usuario) { clearSession(); me = null; } // sesiones de la versión vieja
+if (portalUser) startPortal();
+else if (me) startApp();
+else show("view-login");
+</script>
 </body>
 </html>
