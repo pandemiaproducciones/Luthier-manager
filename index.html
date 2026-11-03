@@ -245,6 +245,18 @@
   .spinner { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  details.fix { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
+  details.fix > summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--ink-2); }
+  details.fix > summary i { color: var(--muted); margin-right: 6px; }
+  .link-danger { background: none; border: 0; color: var(--red); font-weight: 600; font-size: .88rem; cursor: pointer; padding: 6px 0; width: 100%; text-align: center; }
+  .link-danger:hover { text-decoration: underline; }
+  .hv-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .inst-block .inst-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .inst-block .inst-head .inst-name { margin: 0; flex: 1; min-width: 160px; }
+  .mini { background: none; border: 1px solid var(--line); border-radius: 8px; width: 32px; height: 32px; cursor: pointer; color: var(--muted); }
+  .mini:hover { background: var(--surface); color: var(--ink); }
+  .mini.del:hover { color: var(--red); border-color: #E9C4BD; }
+  .swal-form { text-align: left; display: grid; gap: 12px; margin-top: 6px; }
   .footer-link { text-align: center; margin-top: 28px; font-size: .86rem; }
   .footer-link a { color: var(--muted); }
 
@@ -483,11 +495,26 @@
       <label class="field"><span>Trabajo realizado</span><textarea name="trabajo" class="input" placeholder="Qué se le hizo al instrumento"></textarea></label>
       <label class="field"><span>Repuestos usados</span><textarea name="repuestos" class="input" style="min-height:60px" placeholder="Ej: zapatillas, corcho, resortes"></textarea></label>
       <label class="field"><span>Costo total</span><input name="costo" class="input" inputmode="numeric" placeholder="Ej: 120000"></label>
+      <details class="fix">
+        <summary><i class="fa-solid fa-pen"></i> Corregir datos del ingreso</summary>
+        <div class="stack" style="margin-top:12px">
+          <div class="grid-2">
+            <label class="field"><span>Instrumento</span><input name="instrumento" class="input" list="dlInstr"></label>
+            <label class="field"><span>Marca</span><input name="marca" class="input"></label>
+          </div>
+          <div class="grid-2">
+            <label class="field"><span>Número de serie <em>(opcional)</em></span><input name="serie" class="input"></label>
+            <label class="field"><span>WhatsApp del cliente</span><input name="telefono" class="input" type="tel" inputmode="tel"></label>
+          </div>
+          <p class="muted tiny" style="margin:0">Para cambiar el nombre del cliente, hazlo desde Hoja de vida → Por cliente.</p>
+        </div>
+      </details>
       <div class="row">
         <a id="eWa" class="btn btn-wa" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Escribir</a>
         <span class="spacer"></span>
         <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
       </div>
+      <button type="button" class="link-danger" onclick="deleteCurrentTicket()"><i class="fa-regular fa-trash-can"></i> Eliminar este trabajo</button>
     </form>
   </div>
 </div>
@@ -925,6 +952,8 @@ function openEdit(i, fromHistory = false) {
   $("eSub").textContent = `${j.cliente}${j.serie ? " · Serie " + j.serie : ""} · Ingresó ${niceDate(j.fechaIngreso, false)}`;
   const f = $("editForm");
   f.diagnostico.value = j.diagnostico || ""; f.trabajo.value = j.trabajo || ""; f.repuestos.value = j.repuestos || ""; f.costo.value = j.costo === "" ? "" : j.costo;
+  f.instrumento.value = j.instrumento || ""; f.marca.value = j.marca || ""; f.serie.value = j.serie || ""; f.telefono.value = j.telefono || "";
+  f.querySelector("details.fix").open = false;
   setEstado(j.estado);
   const link = waLink(j.telefono, `Hola ${j.cliente}, te escribo por tu ${j.instrumento}.`);
   $("eWa").classList.toggle("hidden", !link); if (link) $("eWa").href = link;
@@ -933,11 +962,14 @@ function openEdit(i, fromHistory = false) {
 $("editForm").onsubmit = async e => {
   e.preventDefault();
   const f = e.target, j = S.editing, estado = currentEstado();
-  const data = { id: j.id, estado, diagnostico: f.diagnostico.value, trabajo: f.trabajo.value, repuestos: f.repuestos.value, costo: f.costo.value };
+  if (!f.instrumento.value.trim()) return Ask.fire({ icon: "warning", title: "Falta el instrumento", text: "El nombre del instrumento no puede quedar vacío." });
+  const data = { id: j.id, estado, diagnostico: f.diagnostico.value, trabajo: f.trabajo.value, repuestos: f.repuestos.value, costo: f.costo.value,
+    instrumento: f.instrumento.value, marca: f.marca.value, serie: f.serie.value, telefono: f.telefono.value };
   const ok = await run(async () => { await api("updateTicket", { sheetId: me.sheetId, ticketData: data }); return true; });
   if (!ok) return;
   closeModal("modal-edit");
   if (j.fromHistory) await loadHistory(); else await loadJobs();
+  j.instrumento = data.instrumento.trim(); j.marca = data.marca.trim(); j.telefono = data.telefono.trim();
   if (estado === "TERMINADO" && j.estado !== "TERMINADO") {
     const costo = money(String(data.costo).replace(/[^\d.]/g, "") || "");
     offerWhatsApp("¡Trabajo terminado!", "Avísale al cliente que puede pasar a recoger su instrumento.", j.telefono,
@@ -946,6 +978,100 @@ $("editForm").onsubmit = async e => {
 };
 
 function closeModal(id) { $(id).classList.add("hidden"); }
+
+/* ---------------- Corregir y eliminar ---------------- */
+async function confirmDelete(title, text) {
+  const { isConfirmed } = await Ask.fire({ icon: "warning", title, html: esc(text) + "<br><br><strong>Esto no se puede deshacer.</strong>",
+    showCancelButton: true, confirmButtonText: "Sí, eliminar", cancelButtonText: "Cancelar", confirmButtonColor: "#B0463A", focusCancel: true });
+  return isConfirmed;
+}
+
+async function deleteCurrentTicket() {
+  const j = S.editing;
+  const ok = await confirmDelete("¿Eliminar este trabajo?", `Se borrará la reparación del ${j.instrumento}${j.marca ? " " + j.marca : ""} de ${j.cliente} (ingresó el ${niceDate(j.fechaIngreso, false)}).`);
+  if (!ok) return;
+  const done = await run(async () => { await api("deleteTickets", { sheetId: me.sheetId, ids: [j.id] }); return true; });
+  if (!done) return;
+  closeModal("modal-edit");
+  Toast.fire({ icon: "success", title: "Trabajo eliminado" });
+  if (j.fromHistory) await loadHistory(); else await loadJobs();
+}
+
+function inputHtml(id, label, value, extra = "") {
+  return `<label class="field"><span>${label}</span><input id="${id}" class="input" value="${esc(value || "")}" ${extra}></label>`;
+}
+
+async function editInstrumentGroup(gi) {
+  const g = S.hvGroups[gi];
+  const { value } = await Ask.fire({
+    title: "Corregir instrumento",
+    html: `<div class="swal-form">
+      ${inputHtml("sw-inst", "Instrumento", g.instrumento, 'list="dlInstr"')}
+      ${inputHtml("sw-marca", "Marca", g.marca)}
+      ${inputHtml("sw-serie", "Número de serie <em>(opcional)</em>", g.serie)}
+      <p class="muted tiny" style="margin:0">Se corrige en sus ${g.list.length} ${g.list.length === 1 ? "reparación" : "reparaciones"}.</p></div>`,
+    showCancelButton: true, confirmButtonText: "Guardar", cancelButtonText: "Cancelar", focusConfirm: false,
+    preConfirm: () => {
+      const v = { instrumento: $("sw-inst").value.trim(), marca: $("sw-marca").value.trim(), serie: $("sw-serie").value.trim() };
+      if (!v.instrumento) { Swal.showValidationMessage("El instrumento no puede quedar vacío"); return false; }
+      return v;
+    }
+  });
+  if (!value) return;
+  const ok = await run(async () => { await api("editTickets", { sheetId: me.sheetId, ids: g.list.map(x => x.id), fields: value }); return true; });
+  if (!ok) return;
+  Toast.fire({ icon: "success", title: "Instrumento corregido" });
+  await loadHistory();
+}
+
+async function deleteInstrumentGroup(gi) {
+  const g = S.hvGroups[gi];
+  const n = g.list.length;
+  const ok = await confirmDelete("¿Eliminar este instrumento?",
+    `Se borrará el ${g.instrumento}${g.marca ? " " + g.marca : ""}${g.serie ? " (serie " + g.serie + ")" : ""} de ${g.cliente} con ${n === 1 ? "su reparación" : "sus " + n + " reparaciones"}.`);
+  if (!ok) return;
+  const done = await run(async () => { await api("deleteTickets", { sheetId: me.sheetId, ids: g.list.map(x => x.id) }); return true; });
+  if (!done) return;
+  Toast.fire({ icon: "success", title: "Instrumento eliminado" });
+  await loadHistory();
+}
+
+async function editClientEntry(ci) {
+  const c = S.hvClients[ci];
+  const { value } = await Ask.fire({
+    title: "Corregir cliente",
+    html: `<div class="swal-form">
+      ${inputHtml("sw-nom", "Nombre", c.nombre)}
+      ${inputHtml("sw-tel", "WhatsApp", c.telefono, 'type="tel" inputmode="tel"')}
+      <p class="muted tiny" style="margin:0">El cambio se aplica también a todas sus reparaciones.</p></div>`,
+    showCancelButton: true, confirmButtonText: "Guardar", cancelButtonText: "Cancelar", focusConfirm: false,
+    preConfirm: () => {
+      const v = { nombre: $("sw-nom").value.trim(), telefono: $("sw-tel").value.trim() };
+      if (!v.nombre) { Swal.showValidationMessage("El nombre no puede quedar vacío"); return false; }
+      return v;
+    }
+  });
+  if (!value) return;
+  const ok = await run(async () => {
+    await api("editClient", { sheetId: me.sheetId, client: { id: c.id, nombreAnterior: c.nombre, nombre: value.nombre, telefono: value.telefono } });
+    return true;
+  });
+  if (!ok) return;
+  Toast.fire({ icon: "success", title: "Cliente corregido" });
+  await loadHistory();
+}
+
+async function deleteClientEntry(ci) {
+  const c = S.hvClients[ci];
+  const n = c.items.length;
+  const ok = await confirmDelete(`¿Eliminar a ${c.nombre}?`,
+    n ? `Se borrará el cliente y ${n === 1 ? "su reparación" : "sus " + n + " reparaciones"} de todos sus instrumentos.` : "Se borrará el cliente de tu libreta.");
+  if (!ok) return;
+  const done = await run(async () => { await api("deleteClient", { sheetId: me.sheetId, client: { id: c.id, nombre: c.nombre } }); return true; });
+  if (!done) return;
+  Toast.fire({ icon: "success", title: "Cliente eliminado" });
+  await loadHistory();
+}
 
 /* ---------------- Hoja de vida ---------------- */
 async function loadHistory() {
@@ -996,12 +1122,22 @@ function timelineHtml(list) {
 function renderHistory() {
   const q = norm($("histQ").value.trim());
   const el = $("histList");
+  // recuerda qué tarjetas estaban abiertas para no cerrarlas al recargar
+  const openKeys = new Set([...el.querySelectorAll("details.hv[open]")].map(d => d.dataset.key));
+  S.hvGroups = []; S.hvClients = [];
+  const addGroup = g => S.hvGroups.push(g) - 1;
+  const instActions = gi => `
+    <button class="mini" title="Corregir instrumento" aria-label="Corregir instrumento" onclick="editInstrumentGroup(${gi})"><i class="fa-solid fa-pen"></i></button>
+    <button class="mini del" title="Eliminar instrumento" aria-label="Eliminar instrumento" onclick="deleteInstrumentGroup(${gi})"><i class="fa-regular fa-trash-can"></i></button>`;
+
   if (S.histMode === "instrumento") {
     let groups = groupInstruments(S.history);
     if (q) groups = groups.filter(g => norm([g.instrumento, g.marca, g.serie].join(" ")).includes(q));
     if (!groups.length) { el.innerHTML = `<div class="empty-state"><i class="fa-solid fa-book-open"></i>${q ? "No hay instrumentos que coincidan." : "Aún no hay reparaciones registradas."}</div>`; return; }
-    el.innerHTML = groups.map(g => `
-      <details class="hv">
+    el.innerHTML = groups.map(g => {
+      const gi = addGroup(g), key = "i:" + g.list.map(x => x.id).sort().join(",");
+      return `
+      <details class="hv" data-key="${esc(key)}" ${openKeys.has(key) ? "open" : ""}>
         <summary>
           <span class="hv-ico"><i class="fa-solid fa-guitar"></i></span>
           <span><strong>${esc(g.instrumento)}${g.marca ? " · " + esc(g.marca) : ""}</strong>
@@ -1009,24 +1145,34 @@ function renderHistory() {
           <div class="tiny muted">${g.list.length} ${g.list.length === 1 ? "reparación" : "reparaciones"} · última ${esc(niceDate(g.list[0].fechaIngreso, false))}</div></span>
           <i class="fa-solid fa-chevron-right chev"></i>
         </summary>
-        <div class="hv-body">${timelineHtml(g.list)}</div>
-      </details>`).join("");
+        <div class="hv-body">
+          <div class="hv-actions">
+            <button class="btn btn-sm" onclick="editInstrumentGroup(${gi})"><i class="fa-solid fa-pen"></i> Corregir datos</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteInstrumentGroup(${gi})"><i class="fa-regular fa-trash-can"></i> Eliminar</button>
+          </div>
+          ${timelineHtml(g.list)}
+        </div>
+      </details>`;
+    }).join("");
   } else {
     const clients = new Map();
-    S.clients.forEach(c => clients.set(norm(c.nombre), { nombre: c.nombre, telefono: c.telefono, items: [] }));
+    S.clients.forEach(c => clients.set(norm(c.nombre), { id: c.id, nombre: c.nombre, telefono: c.telefono, items: [] }));
     S.history.forEach(x => {
       const k = norm(x.cliente);
-      if (!clients.has(k)) clients.set(k, { nombre: x.cliente, telefono: x.telefono, items: [] });
-      const c = clients.get(k); c.items.push(x); if (!c.telefono && x.telefono) c.telefono = x.telefono;
+      if (!clients.has(k)) clients.set(k, { id: x.idCliente || "", nombre: x.cliente, telefono: x.telefono, items: [] });
+      const c = clients.get(k); c.items.push(x);
+      if (!c.telefono && x.telefono) c.telefono = x.telefono;
+      if (!c.id && x.idCliente) c.id = x.idCliente;
     });
     let list = [...clients.values()].filter(c => c.nombre);
     if (q) list = list.filter(c => norm(c.nombre).includes(q) || String(c.telefono).replace(/\D/g, "").includes(q.replace(/\D/g, "") || "§"));
     list.sort((a, b) => a.nombre.localeCompare(b.nombre));
     if (!list.length) { el.innerHTML = `<div class="empty-state"><i class="fa-regular fa-user"></i>${q ? "No hay clientes que coincidan." : "Aún no hay clientes registrados."}</div>`; return; }
     el.innerHTML = list.map(c => {
+      const ci = S.hvClients.push(c) - 1, key = "c:" + (c.id || norm(c.nombre));
       const inst = groupInstruments(c.items);
       const wa = waLink(c.telefono, `Hola ${c.nombre}, `);
-      return `<details class="hv">
+      return `<details class="hv" data-key="${esc(key)}" ${openKeys.has(key) ? "open" : ""}>
         <summary>
           <span class="hv-ico" style="background:var(--blue-soft);color:var(--blue)"><i class="fa-regular fa-user"></i></span>
           <span><strong>${esc(c.nombre)}</strong>
@@ -1034,8 +1180,17 @@ function renderHistory() {
           <i class="fa-solid fa-chevron-right chev"></i>
         </summary>
         <div class="hv-body">
-          ${wa ? `<div style="margin-top:12px"><a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${wa}"><i class="fa-brands fa-whatsapp"></i> Escribir</a></div>` : ""}
-          ${inst.length ? inst.map(g => `<div class="inst-block"><div class="inst-name">${esc(g.instrumento)}${g.marca ? " · " + esc(g.marca) : ""} <span class="muted small" style="font-weight:400">${g.serie ? "· Serie " + esc(g.serie) : "· Sin serial"}</span></div>${timelineHtml(g.list)}</div>`).join("")
+          <div class="hv-actions">
+            ${wa ? `<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" href="${wa}"><i class="fa-brands fa-whatsapp"></i> Escribir</a>` : ""}
+            <button class="btn btn-sm" onclick="editClientEntry(${ci})"><i class="fa-solid fa-pen"></i> Corregir datos</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteClientEntry(${ci})"><i class="fa-regular fa-trash-can"></i> Eliminar cliente</button>
+          </div>
+          ${inst.length ? inst.map(g => {
+            const gi = addGroup(g);
+            return `<div class="inst-block">
+              <div class="inst-head"><div class="inst-name">${esc(g.instrumento)}${g.marca ? " · " + esc(g.marca) : ""} <span class="muted small" style="font-weight:400">${g.serie ? "· Serie " + esc(g.serie) : "· Sin serial"}</span></div>${instActions(gi)}</div>
+              ${timelineHtml(g.list)}</div>`;
+          }).join("")
             : `<p class="muted small" style="margin-top:12px">Este cliente aún no tiene reparaciones.</p>`}
         </div>
       </details>`;
