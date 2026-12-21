@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copiar script</title>
+<style>
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #F4EFE7; color: #2B2420; display: grid; place-items: center; min-height: 100vh; padding: 16px; box-sizing: border-box; }
+  .card { background: #FFFCF7; border: 1px solid #E6DBCC; border-radius: 16px; padding: 24px 20px; max-width: 380px; width: 100%; text-align: center; }
+  h1 { font-size: 1.3rem; margin: 0 0 6px; }
+  p { color: #867769; margin: 0 0 20px; font-size: .95rem; }
+  button { width: 100%; padding: 18px; font-size: 1.1rem; font-weight: 700; border: 0; border-radius: 12px; background: #A4532C; color: #fff; }
+  button:disabled { opacity: .5; }
+  #msg { margin-top: 14px; font-weight: 600; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Script de Luthier Manager</h1>
+  <p id="info">Cargando…</p>
+  <button id="b" disabled>Copiar código</button>
+  <div id="msg"></div>
+</div>
+<script>
+let code = "";
+fetch("script/Code.gs?t=" + Date.now()).then(r => r.text()).then(t => {
+  code = t;
+  const v = (t.match(/APP_NAME = "([^"]+)"/) || [])[1] || "";
+  document.getElementById("info").textContent = v + " · " + t.split("\n").length + " líneas";
+  document.getElementById("b").disabled = false;
+}).catch(() => { document.getElementById("info").textContent = "No se pudo cargar. Recarga la página."; });
+document.getElementById("b").onclick = async () => {
+  const m = document.getElementById("msg");
+  try { await navigator.clipboard.writeText(code); }
+  catch (e) {
+    const t = document.createElement("textarea"); t.value = code; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, code.length);
+    try { document.execCommand("copy"); } catch (_) { m.textContent = "No se pudo copiar"; return; } finally { t.remove(); }
+  }
+  m.textContent = "✓ Copiado. Ya puedes pegarlo en Apps Script.";
+  m.style.color = "#4C7655";
+};
+</script>
+</body>
+</html>
