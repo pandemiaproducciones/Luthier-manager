@@ -37,6 +37,15 @@
     --gray-soft: #ECE6DD;
     --radius: 14px;
     --shadow: 0 1px 2px rgba(58,44,36,.06), 0 6px 20px rgba(58,44,36,.07);
+    --wood-deep: #2A1F19;
+    --on-dark: #F6EEE4;
+    --on-dark-2: #D9CBBB;
+    --eyebrow: #D7B98A;
+    --line-strong: #D8C6B0;
+    --share-a: #FBF3E7;
+    --share-b: #F4E3D5;
+    --share-line: #EAD3BE;
+    --share-dash: #D9B99B;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -62,6 +71,9 @@
   /* ---------- Marca ---------- */
   .mark { width: 40px; height: 40px; flex: none; }
   .brand { display: flex; align-items: center; gap: 12px; }
+  .lmark { display: inline-block; flex: none; background-color: currentColor; -webkit-mask: var(--logo-url) center / contain no-repeat; mask: var(--logo-url) center / contain no-repeat; }
+  .hero .lmark { width: 72px; height: 72px; color: var(--on-dark); }
+  .topbar .lmark { width: 34px; height: 34px; color: var(--on-dark); }
   .brand-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.15rem; }
 
   /* ---------- Botones ---------- */
@@ -115,21 +127,21 @@
   /* ---------- Pantalla de acceso ---------- */
   .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background:
       radial-gradient(1200px 600px at 10% -10%, #4E3B30 0%, transparent 60%),
-      linear-gradient(160deg, var(--wood) 0%, #2A1F19 100%); }
+      linear-gradient(160deg, var(--wood) 0%, var(--wood-deep) 100%); }
   .login-card { width: 100%; max-width: 380px; }
   .login-card h1 { font-size: 1.6rem; }
 
   /* ---------- Portal de clientes ---------- */
   .hero {
-    background: linear-gradient(160deg, var(--wood) 0%, #2A1F19 100%);
-    color: #F6EEE4; padding: 28px 16px 64px; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, var(--wood) 0%, var(--wood-deep) 100%);
+    color: var(--on-dark); padding: 28px 16px 64px; position: relative; overflow: hidden;
   }
   .hero::after { content: ""; position: absolute; right: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%;
     border: 18px solid rgba(255,255,255,.04); box-shadow: 0 0 0 30px rgba(255,255,255,.025), 0 0 0 64px rgba(255,255,255,.02); }
   .hero-inner { max-width: 960px; margin: 0 auto; position: relative; z-index: 1; }
-  .hero .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .74rem; color: #D7B98A; font-weight: 700; margin-top: 22px; }
+  .hero .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .74rem; color: var(--eyebrow); font-weight: 700; margin-top: 22px; }
   .hero h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); margin-top: 4px; color: #fff; }
-  .hero p { color: #D9CBBB; margin: 8px 0 0; max-width: 520px; }
+  .hero p { color: var(--on-dark-2); margin: 8px 0 0; max-width: 520px; }
   .portal-main { margin-top: -44px; position: relative; z-index: 2; }
 
   /* ---------- Calendario ---------- */
@@ -163,7 +175,7 @@
   .slot.no { border-color: transparent; background: var(--gray-soft); color: #B3A698; cursor: default; text-decoration: line-through; font-weight: 500; }
 
   /* ---------- Panel del luthier ---------- */
-  .topbar { background: var(--wood); color: #F6EEE4; position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .topbar { background: var(--wood); color: var(--on-dark); position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
   .topbar-inner { max-width: 960px; margin: 0 auto; padding: 10px 12px; display: flex; align-items: center; gap: 8px; min-height: 58px; }
   .topbar .title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.1rem; }
   .greeting h2 { font-size: 1.6rem; }
@@ -174,17 +186,17 @@
     padding: 18px; cursor: pointer; box-shadow: var(--shadow); display: flex; align-items: center; gap: 14px;
     transition: transform .12s, border-color .12s;
   }
-  .tile:hover { transform: translateY(-2px); border-color: #D8C6B0; }
+  .tile:hover { transform: translateY(-2px); border-color: var(--line-strong); }
   .tile .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; flex: none; }
   .tile h3 { font-size: 1.1rem; }
   .tile .count { margin-left: auto; font-weight: 700; font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: var(--brass-soft); color: var(--brass); }
-  .share-card { background: linear-gradient(135deg, #FBF3E7, #F4E3D5); border-color: #EAD3BE; }
-  .share-url { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; background: rgba(255,255,255,.7); border: 1px dashed #D9B99B; padding: 9px 11px; border-radius: 8px; word-break: break-all; color: var(--ink-2); }
+  .share-card { background: linear-gradient(135deg, var(--share-a), var(--share-b)); border-color: var(--share-line); }
+  .share-url { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; background: rgba(255,255,255,.7); border: 1px dashed var(--share-dash); padding: 9px 11px; border-radius: 8px; word-break: break-all; color: var(--ink-2); }
 
   .list > * + * { margin-top: 10px; }
   .item { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
   .item-click { cursor: pointer; transition: border-color .12s; }
-  .item-click:hover { border-color: #D8C6B0; }
+  .item-click:hover { border-color: var(--line-strong); }
   .item h4 { margin: 0; font-size: 1rem; font-weight: 700; }
   .meta { color: var(--muted); font-size: .84rem; margin-top: 2px; }
   .section-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: var(--muted); margin: 22px 0 10px; }
@@ -220,7 +232,7 @@
   .inst-block > .inst-name { font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
 
   .timeline { position: relative; padding-left: 20px; margin-top: 10px; }
-  .timeline::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: #E2D3C1; }
+  .timeline::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--line-strong); }
   .tl-item { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; }
   .tl-item + .tl-item { margin-top: 10px; }
   .tl-item::before { content: ""; position: absolute; left: -19px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface-2); }
@@ -285,7 +297,7 @@
 <section id="view-portal" class="hidden">
   <header class="hero">
     <div class="hero-inner">
-      <div class="brand"><svg class="mark"><use href="#logo"/></svg><span class="brand-name" style="color:#F6EEE4">Luthier Manager</span></div>
+      <div class="brand" id="heroBrand"><svg class="mark"><use href="#logo"/></svg><span class="brand-name" style="color:var(--on-dark)">Luthier Manager</span></div>
       <div class="eyebrow">Agenda de citas con</div>
       <h1 id="portalName">…</h1>
       <p id="portalIntro">Elige un día y una hora disponibles. Te confirmaremos la cita por WhatsApp.</p>
@@ -362,7 +374,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <button id="btnBack" class="icon-btn hidden" onclick="goPanel('home')" aria-label="Volver"><i class="fa-solid fa-arrow-left"></i></button>
-      <svg id="topLogo" class="mark" style="width:32px;height:32px"><use href="#logo"/></svg>
+      <span id="topLogo"><svg class="mark" style="width:32px;height:32px;display:block"><use href="#logo"/></svg></span>
       <span id="topTitle" class="title">Luthier Manager</span>
       <span class="spacer"></span>
       <button class="icon-btn" onclick="logout()" aria-label="Salir" title="Salir"><i class="fa-solid fa-right-from-bracket"></i></button>
@@ -582,8 +594,8 @@ function waNumber(tel) {
 }
 function waLink(tel, msg) { const n = waNumber(tel); return n ? `https://wa.me/${n}?text=${encodeURIComponent(msg)}` : ""; }
 
-const Toast = Swal.mixin({ toast: true, position: "top", timer: 2200, showConfirmButton: false });
-const Ask = Swal.mixin({ confirmButtonColor: "#A4532C", cancelButtonColor: "#867769", reverseButtons: true });
+let Toast = Swal.mixin({ toast: true, position: "top", timer: 2200, showConfirmButton: false });
+let Ask = Swal.mixin({ confirmButtonColor: "#A4532C", cancelButtonColor: "#867769", reverseButtons: true });
 
 async function api(action, payload = {}) {
   const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action, ...payload }) });
@@ -604,7 +616,84 @@ function offerWhatsApp(title, text, tel, msg) {
   const html = esc(text) + (link
     ? `<div style="margin-top:16px"><a class="btn btn-wa" href="${link}" target="_blank" rel="noopener" onclick="Swal.close()"><i class="fa-brands fa-whatsapp"></i> Avisar por WhatsApp</a></div>`
     : `<p class="small" style="color:var(--red);margin-top:12px">Este cliente no tiene un número de WhatsApp válido.</p>`);
-  return Ask.fire({ icon: "success", title, html, showConfirmButton: true, confirmButtonText: "Listo", confirmButtonColor: "#867769" });
+  return Ask.fire({ icon: "success", title, html, showConfirmButton: true, confirmButtonText: "Listo", confirmButtonColor: cssVar("--muted") });
+}
+
+/* ================================================================
+   TEMA DEL LUTHIER (logo y colores desde la hoja maestra)
+   ================================================================ */
+let THEME = null;   // { logo, principal, oscuro, fondo } ya resuelto
+const DEFAULT_THEME = { principal: "#A4532C", oscuro: "#3A2C24", fondo: "#F4EFE7" };
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function hex2rgb(h) { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+function rgb2hex(c) { return "#" + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("").toUpperCase(); }
+// mezcla a con b: t=0 → a, t=1 → b
+function mix(a, b, t) { const x = hex2rgb(a), y = hex2rgb(b); return rgb2hex(x.map((v, i) => v + (y[i] - v) * t)); }
+function logoUrl(path) { return path ? new URL(path, location.href).href : ""; }
+
+function applyTheme(t) {
+  if (!t) return;
+  const hasColor = t.principal || t.oscuro || t.fondo;
+  const P = t.principal || DEFAULT_THEME.principal, D = t.oscuro || DEFAULT_THEME.oscuro, F = t.fondo || DEFAULT_THEME.fondo;
+  THEME = { logo: logoUrl(t.logo), principal: P, oscuro: D, fondo: F };
+  const r = document.documentElement.style;
+  if (hasColor) {
+    const W = "#FFFFFF", K = "#000000", [dr, dg, db] = hex2rgb(D);
+    const vars = {
+      "--bg": F, "--surface": mix(F, W, .65), "--surface-2": mix(F, W, .3),
+      "--ink": mix(D, K, .1), "--ink-2": mix(D, F, .22), "--muted": mix(D, F, .5),
+      "--line": mix(F, D, .12), "--line-strong": mix(F, D, .22),
+      "--wood": D, "--wood-2": mix(D, W, .08), "--wood-deep": mix(D, K, .35),
+      "--accent": P, "--accent-hover": mix(P, K, .18), "--accent-soft": mix(F, P, .16),
+      "--on-dark": mix(F, W, .4), "--on-dark-2": mix(F, D, .28), "--eyebrow": mix(P, W, .5),
+      "--share-a": mix(F, P, .05), "--share-b": mix(F, P, .14), "--share-line": mix(F, P, .24), "--share-dash": mix(F, P, .4),
+      "--gray-soft": mix(F, D, .08),
+      "--shadow": `0 1px 2px rgba(${dr},${dg},${db},.07), 0 6px 20px rgba(${dr},${dg},${db},.08)`
+    };
+    for (const k in vars) r.setProperty(k, vars[k]);
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", D);
+    Ask = Swal.mixin({ confirmButtonColor: P, cancelButtonColor: vars["--muted"], reverseButtons: true });
+    PC = { wood: hex2rgb(D), accent: hex2rgb(P), muted: hex2rgb(vars["--muted"]), line: hex2rgb(vars["--line"]), soft: hex2rgb(vars["--surface-2"]), ink: hex2rgb(vars["--ink"]) };
+  }
+  if (THEME.logo) {
+    r.setProperty("--logo-url", `url("${THEME.logo}")`);
+    const mk = '<span class="lmark" role="img" aria-label="Logo"></span>';
+    $("heroBrand").innerHTML = mk;
+    $("topLogo").innerHTML = mk;
+    tintedLogo(THEME.logo, mix(F, "#FFFFFF", .4), 128).then(url => { if (url) setFavicon(url, D); });
+  }
+}
+
+// Devuelve el logo pintado de un color (data URL PNG), para el PDF y el ícono
+const _logoCache = {};
+function tintedLogo(src, color, size = 256) {
+  const key = src + color + size;
+  if (_logoCache[key]) return Promise.resolve(_logoCache[key]);
+  return new Promise(res => {
+    const img = new Image(); img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = size;
+        const x = c.getContext("2d"); x.drawImage(img, 0, 0, size, size);
+        x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, size, size);
+        res(_logoCache[key] = c.toDataURL("image/png"));
+      } catch (e) { res(null); }
+    };
+    img.onerror = () => res(null);
+    img.src = src;
+  });
+}
+function setFavicon(logoData, bg) {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), img = new Image();
+  img.onload = () => {
+    x.fillStyle = bg; x.beginPath(); x.roundRect ? x.roundRect(0, 0, 64, 64, 14) : x.rect(0, 0, 64, 64); x.fill();
+    x.drawImage(img, 6, 6, 52, 52);
+    let l = document.querySelector('link[rel="icon"]');
+    if (!l) { l = document.createElement("link"); l.rel = "icon"; document.head.appendChild(l); }
+    l.href = c.toDataURL("image/png");
+  };
+  img.src = logoData;
 }
 
 /* ---------------- Calendario ---------------- */
@@ -644,6 +733,7 @@ async function startPortal() {
     try {
       const r = await api("getPublicProfile", { luthier: portalUser });
       S.p.nombre = r.data.nombre; S.p.days = r.data.diasLaborales || S.p.days;
+      applyTheme(r.data.tema);
       $("portalName").textContent = r.data.nombre;
       $("portalIntro").textContent = `Elige un día y una hora disponibles. ${r.data.nombre} te confirmará la cita por WhatsApp.`;
       document.title = "Citas con " + r.data.nombre;
@@ -743,6 +833,10 @@ function startApp() {
   $("shareUrl").textContent = url;
   $("shareOpen").href = url;
   $("shareWa").href = "https://wa.me/?text=" + encodeURIComponent(`Reserva tu cita en mi taller aquí: ${url}`);
+  if (me.tema) applyTheme(me.tema);          // tema guardado: se ve de una vez
+  api("getPublicProfile", { luthier: me.usuario })   // y se actualiza por si cambió en la hoja
+    .then(r => { if (r.data && r.data.tema) { me.tema = r.data.tema; saveSession(me); applyTheme(me.tema); } })
+    .catch(() => {});
   goPanel("home");
 }
 
@@ -1206,7 +1300,7 @@ const PDF_LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"
 ];
-const PC = { wood: [58,44,36], accent: [164,83,44], muted: [134,119,105], line: [230,219,204], soft: [248,242,233], ink: [43,36,32] };
+let PC = { wood: [58,44,36], accent: [164,83,44], muted: [134,119,105], line: [230,219,204], soft: [248,242,233], ink: [43,36,32] };
 
 function loadScript(src) {
   return new Promise((ok, fail) => {
@@ -1215,9 +1309,11 @@ function loadScript(src) {
     document.head.appendChild(s);
   });
 }
+let pdfLogo = null;
 async function pdfLibs() {
   if (!window.jspdf) await loadScript(PDF_LIBS[0]);
   if (!window.jspdf.jsPDF.API.autoTable) await loadScript(PDF_LIBS[1]);
+  pdfLogo = THEME && THEME.logo ? await tintedLogo(THEME.logo, cssVar("--on-dark") || "#FFFFFF", 256) : null;
   return window.jspdf.jsPDF;
 }
 // Fecha completa con año, para documentos que se guardan
@@ -1230,14 +1326,18 @@ function pdfStart(JsPDF, eyebrow, title, lines) {
   const doc = new JsPDF({ unit: "mm", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   doc.setFillColor(...PC.wood); doc.rect(0, 0, W, 28, "F");
-  doc.setFillColor(...PC.accent); doc.roundedRect(14, 7, 14, 14, 3, 3, "F");
-  doc.setDrawColor(244, 227, 213); doc.setLineWidth(0.5); doc.circle(21, 14, 4.3, "S");
-  doc.setFillColor(...PC.ink); doc.circle(21, 14, 2.7, "F");
+  if (pdfLogo) {
+    doc.addImage(pdfLogo, "PNG", 13, 5, 18, 18);
+  } else {
+    doc.setFillColor(...PC.accent); doc.roundedRect(14, 7, 14, 14, 3, 3, "F");
+    doc.setDrawColor(244, 227, 213); doc.setLineWidth(0.5); doc.circle(21, 14, 4.3, "S");
+    doc.setFillColor(...PC.ink); doc.circle(21, 14, 2.7, "F");
+  }
   doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(14);
   doc.text(String(me.nombre || me.usuario), 33, 13.5);
-  doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(215, 185, 138);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...hex2rgb(cssVar("--eyebrow") || "#D7B98A"));
   doc.text("Taller de lutería", 33, 19.5);
-  doc.setTextColor(217, 203, 187);
+  doc.setTextColor(...hex2rgb(cssVar("--on-dark-2") || "#D9CBBB"));
   doc.text("Generado el " + pdfDate(ymd(new Date())), W - 14, 13.5, { align: "right" });
 
   doc.setTextColor(...PC.accent); doc.setFont("helvetica", "bold"); doc.setFontSize(8.5);
