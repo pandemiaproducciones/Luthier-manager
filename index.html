@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#3A2C24">
+<meta name="color-scheme" content="only light">
+<meta name="supported-color-schemes" content="light">
 <title>Luthier Manager</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,6 +16,7 @@
 
 <style>
   :root {
+    color-scheme: only light;
     --bg: #F4EFE7;
     --surface: #FFFCF7;
     --surface-2: #F8F2E9;
@@ -49,6 +52,7 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
+  html { background: var(--bg); color-scheme: only light; }
   body {
     font-family: 'DM Sans', system-ui, sans-serif;
     background: var(--bg);
