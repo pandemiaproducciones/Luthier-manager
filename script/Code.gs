@@ -194,7 +194,7 @@ function getConfig_(ss) {
   for (let m = start; m + dur <= end; m += dur) slots.push(pad_(Math.floor(m / 60)) + ":" + pad_(m % 60));
 
   const map = { dom: 0, lun: 1, mar: 2, mie: 3, jue: 4, vie: 5, sab: 6 };
-  const dias = String(cfg.dias_laborales).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+  const dias = String(cfg.dias_laborales).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .split(/[,;\s]+/).map(d => map[d.slice(0, 3)]).filter(d => d !== undefined);
 
   return { slots: slots, dias: dias.length ? dias : [1, 2, 3, 4, 5, 6] };
