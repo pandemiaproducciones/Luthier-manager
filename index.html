@@ -76,8 +76,9 @@
   .mark { width: 40px; height: 40px; flex: none; }
   .brand { display: flex; align-items: center; gap: 12px; }
   .lmark { display: inline-block; flex: none; background-color: currentColor; -webkit-mask: var(--logo-url) center / contain no-repeat; mask: var(--logo-url) center / contain no-repeat; }
-  .hero .lmark { width: 72px; height: 72px; color: var(--on-dark); }
-  .topbar .lmark { width: 34px; height: 34px; color: var(--on-dark); }
+  .hero .lmark { width: 96px; height: 96px; color: var(--on-dark); }
+  .topbar .lmark { width: 34px; height: 34px; color: var(--on-dark); display: block; }
+  body.has-wordmark.on-home #topTitle { display: none; }
   .brand-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.15rem; }
 
   /* ---------- Botones ---------- */
@@ -664,8 +665,23 @@ function applyTheme(t) {
     const mk = '<span class="lmark" role="img" aria-label="Logo"></span>';
     $("heroBrand").innerHTML = mk;
     $("topLogo").innerHTML = mk;
-    tintedLogo(THEME.logo, mix(F, "#FFFFFF", .4), 128).then(url => { if (url) setFavicon(url, D); });
+    // Versiones opcionales del logo en la carpeta logos: "-horizontal" (barra superior) y "-icono" (pestaña)
+    probeImg(logoVariant(THEME.logo, "-horizontal")).then(h => {
+      if (!h) return;
+      const el = $("topLogo").firstElementChild;
+      el.style.setProperty("--logo-url", `url("${h.url}")`);
+      el.style.width = Math.round(34 * h.w / h.h) + "px";
+      document.body.classList.add("has-wordmark");
+    });
+    probeImg(logoVariant(THEME.logo, "-icono"))
+      .then(ic => tintedLogo(ic ? ic.url : THEME.logo, mix(F, "#FFFFFF", .4), 128))
+      .then(url => { if (url) setFavicon(url, D); });
   }
+}
+
+function logoVariant(url, suffix) { return url.replace(/(\.[a-z0-9]+)(\?.*)?$/i, suffix + "$1"); }
+function probeImg(url) {
+  return new Promise(res => { const i = new Image(); i.onload = () => res({ url, w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => res(null); i.src = url; });
 }
 
 // Devuelve el logo pintado de un color (data URL PNG), para el PDF y el ícono
@@ -859,6 +875,7 @@ function goPanel(name) {
   $("topTitle").textContent = titles[name];
   $("btnBack").classList.toggle("hidden", name === "home");
   $("topLogo").classList.toggle("hidden", name !== "home");
+  document.body.classList.toggle("on-home", name === "home");
   window.scrollTo(0, 0);
   if (name === "home") refreshCounts();
   if (name === "agenda") { S.l.nav = 0; S.l.date = null; $("dayCard").classList.add("hidden"); loadAgenda(); }
